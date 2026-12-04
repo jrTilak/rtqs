@@ -4,7 +4,8 @@ import { authClient } from './auth-client'
 export async function getSession() {
   const { data, error } = await authClient.getSession()
   if (error) throw new Error(error.message ?? 'Couldn’t load the session.')
-  return data
+  if (!data) return null
+  return { userId: data.user.id, expiresAt: new Date(data.session.expiresAt).getTime() }
 }
 
 export async function sendMagicLink({ email }: { email: string }) {

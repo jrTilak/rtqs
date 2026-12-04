@@ -1,10 +1,6 @@
-import { QueryClient } from '@tanstack/react-query'
+import { queryClient } from '@/api/query-client'
 import { createRouter } from '@tanstack/react-router'
 import { routeTree } from '@/routeTree.gen'
-
-export const queryClient = new QueryClient({
-  defaultOptions: { mutations: { retry: false } },
-})
 
 export const router = createRouter({
   routeTree,
