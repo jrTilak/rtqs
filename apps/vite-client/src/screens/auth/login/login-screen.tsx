@@ -1,6 +1,6 @@
-import { useLocation, useNavigate } from '@tanstack/react-router'
-import { authClient } from '@/lib/auth-client'
-import { P } from '@/components/ui/p'
+import { Alert } from '@mantine/core'
+import { Navigate, useLocation, useNavigate, useSearch } from '@tanstack/react-router'
+import { useSession } from '@/api/modules/auth/hooks'
 import { AuthPanel } from './auth-panel'
 import { EmailConfirmationTab } from './email-confirmation-tab'
 import { LoginForm } from './login-form'
@@ -8,21 +8,21 @@ import { LoginForm } from './login-form'
 export function LoginScreen() {
   const login = useLocation({ select: (location) => location.state.login })
   const navigate = useNavigate({ from: '/auth/login' })
-  const { data: session } = authClient.useSession()
-  const confirming = login?.step === 'check-email'
+  const { data: session } = useSession()
+  const { error } = useSearch({ from: '/auth/login' })
+  const confirming = !error && login?.step === 'check-email'
 
-  if (session) {
-    return (
-      <AuthPanel title="You’re signed in">
-        <P className="mt-3.5 wrap-anywhere">
-          Signed in as <strong>{session.user.email}</strong>.
-        </P>
-      </AuthPanel>
-    )
-  }
+  if (session && !error) return <Navigate to="/" replace />
 
   return (
     <AuthPanel title={confirming ? 'Check your inbox' : 'Sign in'}>
+      {error && (
+        <Alert color="red" title="Couldn’t sign in" mt="md">
+          {error === 'session_unavailable'
+            ? 'We couldn’t check your session. Please try again.'
+            : 'This sign-in link could not be verified. Request a new link below.'}
+        </Alert>
+      )}
       {confirming ? (
         <EmailConfirmationTab
           email={login.email}
@@ -37,8 +37,9 @@ export function LoginScreen() {
       ) : (
         <LoginForm
           initialEmail={login?.email ?? ''}
+          onRetry={error ? () => navigate({ to: '.', search: {}, replace: true }) : undefined}
           onSubmit={(email) =>
-            navigate({ to: '.', state: { login: { step: 'check-email', email } } })
+            navigate({ to: '.', search: {}, state: { login: { step: 'check-email', email } } })
           }
         />
       )}
