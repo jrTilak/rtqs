@@ -1,6 +1,6 @@
-import { useMutation, useQuery } from '@tanstack/react-query'
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { queryKeys } from '@/api/query-keys'
-import { getSession, sendMagicLink, signOut } from './lib'
+import { getSession, sendMagicLink, signOut, updateName } from './lib'
 
 export function useSession() {
   return useQuery({
@@ -12,6 +12,14 @@ export function useSession() {
 
 export function useSendMagicLink() {
   return useMutation({ mutationFn: sendMagicLink })
+}
+
+export function useUpdateName() {
+  const client = useQueryClient()
+  return useMutation({
+    mutationFn: updateName,
+    onSuccess: () => client.invalidateQueries({ queryKey: queryKeys.auth.session() }),
+  })
 }
 
 export function useSignOut() {

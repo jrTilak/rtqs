@@ -20,7 +20,7 @@ export const theme = createTheme({
     ],
   },
   other: { lime: '#D9F94A', ink: '#17172B', cloud: '#F8F9FC' },
-  defaultRadius: 'md',
+  defaultRadius: 'xs',
   fontFamily,
   headings: { fontFamily },
   cursorType: 'pointer',

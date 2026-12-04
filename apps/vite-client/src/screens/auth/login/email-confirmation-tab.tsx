@@ -11,7 +11,7 @@ export function EmailConfirmationTab({ email, onEditEmail }: EmailConfirmationTa
   return (
     <>
       <P className="mt-3.5">We sent a sign-in link to</P>
-      <div className="mt-2 flex items-center gap-3 rounded-xl bg-cloud px-4 py-3 text-ink">
+      <div className="mt-2 flex items-center gap-3 rounded-sm bg-cloud px-4 py-3 text-ink">
         <IconMail size={20} className="shrink-0 text-brand" aria-hidden="true" />
         <strong className="min-w-0 wrap-anywhere">{email}</strong>
       </div>

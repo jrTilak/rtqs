@@ -7,7 +7,18 @@ export async function getSession() {
   const { data, error } = await authClient.getSession()
   if (error) throw new Error(error.message ?? 'Couldn’t load the session.')
   const session = data
-    ? { id: data.session.id, expiresAt: new Date(data.session.expiresAt).getTime() }
+    ? {
+        id: data.session.id,
+        expiresAt: new Date(data.session.expiresAt).getTime(),
+        activeOrganizationId: data.session.activeOrganizationId ?? null,
+        userLabel: data.user.name || data.user.email,
+        profile: {
+          name: data.user.name,
+          email: data.user.email,
+          emailVerified: data.user.emailVerified,
+          createdAt: new Date(data.user.createdAt).getTime(),
+        },
+      }
     : null
   const cached = queryClient.getQueryData<typeof session>(queryKeys.auth.session())
   if (cached !== undefined && cached?.id !== session?.id) {
@@ -30,6 +41,11 @@ export async function sendMagicLink({ email }: { email: string }) {
         : 'We couldn’t send your sign-in link. Please try again.',
     )
   }
+}
+
+export async function updateName(name: string) {
+  const { error } = await authClient.updateUser({ name })
+  if (error) throw new Error(error.message || 'Couldn’t update your name.')
 }
 
 export async function signOut() {

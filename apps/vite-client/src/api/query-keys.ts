@@ -4,5 +4,6 @@ export const queryKeys = {
   },
   organization: {
     list: () => ['organization', 'list'] as const,
+    canUpdate: (id: string) => ['organization', id, 'can-update'] as const,
   },
 } as const

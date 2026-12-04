@@ -10,22 +10,27 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as AuthenticatedRouteImport } from './routes/_authenticated'
-import { Route as AuthenticatedIndexRouteImport } from './routes/_authenticated/index'
-import { Route as AuthenticatedOnboardingRouteImport } from './routes/_authenticated/onboarding'
+import { Route as AuthenticatedOrganizationRouteImport } from './routes/_authenticated/_organization'
+import { Route as AuthenticatedAccountRouteImport } from './routes/_authenticated/account'
 import { Route as AuthLoginRouteImport } from './routes/auth/login'
+import { Route as AuthenticatedOrganizationIndexRouteImport } from './routes/_authenticated/_organization/index'
+import { Route as AuthenticatedOrganizationMembersRouteImport } from './routes/_authenticated/_organization/members'
+import { Route as AuthenticatedOrganizationOnboardingRouteImport } from './routes/_authenticated/_organization/onboarding'
+import { Route as AuthenticatedOrganizationOrganizationRouteImport } from './routes/_authenticated/_organization/organization'
+import { Route as AuthenticatedOrganizationQuizzesRouteImport } from './routes/_authenticated/_organization/quizzes'
 
 const AuthenticatedRoute = AuthenticatedRouteImport.update({
   id: '/_authenticated',
   getParentRoute: () => rootRouteImport,
 } as any)
-const AuthenticatedIndexRoute = AuthenticatedIndexRouteImport.update({
-  id: '/',
-  path: '/',
-  getParentRoute: () => AuthenticatedRoute,
-} as any)
-const AuthenticatedOnboardingRoute = AuthenticatedOnboardingRouteImport.update({
-  id: '/onboarding',
-  path: '/onboarding',
+const AuthenticatedOrganizationRoute =
+  AuthenticatedOrganizationRouteImport.update({
+    id: '/_organization',
+    getParentRoute: () => AuthenticatedRoute,
+  } as any)
+const AuthenticatedAccountRoute = AuthenticatedAccountRouteImport.update({
+  id: '/account',
+  path: '/account',
   getParentRoute: () => AuthenticatedRoute,
 } as any)
 const AuthLoginRoute = AuthLoginRouteImport.update({
@@ -33,35 +38,97 @@ const AuthLoginRoute = AuthLoginRouteImport.update({
   path: '/auth/login',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AuthenticatedOrganizationIndexRoute =
+  AuthenticatedOrganizationIndexRouteImport.update({
+    id: '/',
+    path: '/',
+    getParentRoute: () => AuthenticatedOrganizationRoute,
+  } as any)
+const AuthenticatedOrganizationMembersRoute =
+  AuthenticatedOrganizationMembersRouteImport.update({
+    id: '/members',
+    path: '/members',
+    getParentRoute: () => AuthenticatedOrganizationRoute,
+  } as any)
+const AuthenticatedOrganizationOnboardingRoute =
+  AuthenticatedOrganizationOnboardingRouteImport.update({
+    id: '/onboarding',
+    path: '/onboarding',
+    getParentRoute: () => AuthenticatedOrganizationRoute,
+  } as any)
+const AuthenticatedOrganizationOrganizationRoute =
+  AuthenticatedOrganizationOrganizationRouteImport.update({
+    id: '/organization',
+    path: '/organization',
+    getParentRoute: () => AuthenticatedOrganizationRoute,
+  } as any)
+const AuthenticatedOrganizationQuizzesRoute =
+  AuthenticatedOrganizationQuizzesRouteImport.update({
+    id: '/quizzes',
+    path: '/quizzes',
+    getParentRoute: () => AuthenticatedOrganizationRoute,
+  } as any)
 
 export interface FileRoutesByFullPath {
-  '/': typeof AuthenticatedIndexRoute
-  '/onboarding': typeof AuthenticatedOnboardingRoute
+  '/': typeof AuthenticatedOrganizationIndexRoute
+  '/account': typeof AuthenticatedAccountRoute
   '/auth/login': typeof AuthLoginRoute
+  '/members': typeof AuthenticatedOrganizationMembersRoute
+  '/onboarding': typeof AuthenticatedOrganizationOnboardingRoute
+  '/organization': typeof AuthenticatedOrganizationOrganizationRoute
+  '/quizzes': typeof AuthenticatedOrganizationQuizzesRoute
 }
 export interface FileRoutesByTo {
-  '/onboarding': typeof AuthenticatedOnboardingRoute
+  '/': typeof AuthenticatedOrganizationIndexRoute
+  '/account': typeof AuthenticatedAccountRoute
   '/auth/login': typeof AuthLoginRoute
-  '/': typeof AuthenticatedIndexRoute
+  '/members': typeof AuthenticatedOrganizationMembersRoute
+  '/onboarding': typeof AuthenticatedOrganizationOnboardingRoute
+  '/organization': typeof AuthenticatedOrganizationOrganizationRoute
+  '/quizzes': typeof AuthenticatedOrganizationQuizzesRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/_authenticated': typeof AuthenticatedRouteWithChildren
-  '/_authenticated/onboarding': typeof AuthenticatedOnboardingRoute
+  '/_authenticated/_organization': typeof AuthenticatedOrganizationRouteWithChildren
+  '/_authenticated/account': typeof AuthenticatedAccountRoute
   '/auth/login': typeof AuthLoginRoute
-  '/_authenticated/': typeof AuthenticatedIndexRoute
+  '/_authenticated/_organization/members': typeof AuthenticatedOrganizationMembersRoute
+  '/_authenticated/_organization/onboarding': typeof AuthenticatedOrganizationOnboardingRoute
+  '/_authenticated/_organization/organization': typeof AuthenticatedOrganizationOrganizationRoute
+  '/_authenticated/_organization/quizzes': typeof AuthenticatedOrganizationQuizzesRoute
+  '/_authenticated/_organization/': typeof AuthenticatedOrganizationIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/onboarding' | '/auth/login'
+  fullPaths:
+    | '/'
+    | '/account'
+    | '/auth/login'
+    | '/members'
+    | '/onboarding'
+    | '/organization'
+    | '/quizzes'
   fileRoutesByTo: FileRoutesByTo
-  to: '/onboarding' | '/auth/login' | '/'
+  to:
+    | '/'
+    | '/account'
+    | '/auth/login'
+    | '/members'
+    | '/onboarding'
+    | '/organization'
+    | '/quizzes'
   id:
     | '__root__'
     | '/_authenticated'
-    | '/_authenticated/onboarding'
+    | '/_authenticated/_organization'
+    | '/_authenticated/account'
     | '/auth/login'
-    | '/_authenticated/'
+    | '/_authenticated/_organization/members'
+    | '/_authenticated/_organization/onboarding'
+    | '/_authenticated/_organization/organization'
+    | '/_authenticated/_organization/quizzes'
+    | '/_authenticated/_organization/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -78,18 +145,18 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/_authenticated/': {
-      id: '/_authenticated/'
-      path: '/'
+    '/_authenticated/_organization': {
+      id: '/_authenticated/_organization'
+      path: ''
       fullPath: '/'
-      preLoaderRoute: typeof AuthenticatedIndexRouteImport
+      preLoaderRoute: typeof AuthenticatedOrganizationRouteImport
       parentRoute: typeof AuthenticatedRoute
     }
-    '/_authenticated/onboarding': {
-      id: '/_authenticated/onboarding'
-      path: '/onboarding'
-      fullPath: '/onboarding'
-      preLoaderRoute: typeof AuthenticatedOnboardingRouteImport
+    '/_authenticated/account': {
+      id: '/_authenticated/account'
+      path: '/account'
+      fullPath: '/account'
+      preLoaderRoute: typeof AuthenticatedAccountRouteImport
       parentRoute: typeof AuthenticatedRoute
     }
     '/auth/login': {
@@ -99,17 +166,78 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthLoginRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/_authenticated/_organization/': {
+      id: '/_authenticated/_organization/'
+      path: '/'
+      fullPath: '/'
+      preLoaderRoute: typeof AuthenticatedOrganizationIndexRouteImport
+      parentRoute: typeof AuthenticatedOrganizationRoute
+    }
+    '/_authenticated/_organization/members': {
+      id: '/_authenticated/_organization/members'
+      path: '/members'
+      fullPath: '/members'
+      preLoaderRoute: typeof AuthenticatedOrganizationMembersRouteImport
+      parentRoute: typeof AuthenticatedOrganizationRoute
+    }
+    '/_authenticated/_organization/onboarding': {
+      id: '/_authenticated/_organization/onboarding'
+      path: '/onboarding'
+      fullPath: '/onboarding'
+      preLoaderRoute: typeof AuthenticatedOrganizationOnboardingRouteImport
+      parentRoute: typeof AuthenticatedOrganizationRoute
+    }
+    '/_authenticated/_organization/organization': {
+      id: '/_authenticated/_organization/organization'
+      path: '/organization'
+      fullPath: '/organization'
+      preLoaderRoute: typeof AuthenticatedOrganizationOrganizationRouteImport
+      parentRoute: typeof AuthenticatedOrganizationRoute
+    }
+    '/_authenticated/_organization/quizzes': {
+      id: '/_authenticated/_organization/quizzes'
+      path: '/quizzes'
+      fullPath: '/quizzes'
+      preLoaderRoute: typeof AuthenticatedOrganizationQuizzesRouteImport
+      parentRoute: typeof AuthenticatedOrganizationRoute
+    }
   }
 }
 
+interface AuthenticatedOrganizationRouteChildren {
+  AuthenticatedOrganizationMembersRoute: typeof AuthenticatedOrganizationMembersRoute
+  AuthenticatedOrganizationOnboardingRoute: typeof AuthenticatedOrganizationOnboardingRoute
+  AuthenticatedOrganizationOrganizationRoute: typeof AuthenticatedOrganizationOrganizationRoute
+  AuthenticatedOrganizationQuizzesRoute: typeof AuthenticatedOrganizationQuizzesRoute
+  AuthenticatedOrganizationIndexRoute: typeof AuthenticatedOrganizationIndexRoute
+}
+
+const AuthenticatedOrganizationRouteChildren: AuthenticatedOrganizationRouteChildren =
+  {
+    AuthenticatedOrganizationMembersRoute:
+      AuthenticatedOrganizationMembersRoute,
+    AuthenticatedOrganizationOnboardingRoute:
+      AuthenticatedOrganizationOnboardingRoute,
+    AuthenticatedOrganizationOrganizationRoute:
+      AuthenticatedOrganizationOrganizationRoute,
+    AuthenticatedOrganizationQuizzesRoute:
+      AuthenticatedOrganizationQuizzesRoute,
+    AuthenticatedOrganizationIndexRoute: AuthenticatedOrganizationIndexRoute,
+  }
+
+const AuthenticatedOrganizationRouteWithChildren =
+  AuthenticatedOrganizationRoute._addFileChildren(
+    AuthenticatedOrganizationRouteChildren,
+  )
+
 interface AuthenticatedRouteChildren {
-  AuthenticatedOnboardingRoute: typeof AuthenticatedOnboardingRoute
-  AuthenticatedIndexRoute: typeof AuthenticatedIndexRoute
+  AuthenticatedOrganizationRoute: typeof AuthenticatedOrganizationRouteWithChildren
+  AuthenticatedAccountRoute: typeof AuthenticatedAccountRoute
 }
 
 const AuthenticatedRouteChildren: AuthenticatedRouteChildren = {
-  AuthenticatedOnboardingRoute: AuthenticatedOnboardingRoute,
-  AuthenticatedIndexRoute: AuthenticatedIndexRoute,
+  AuthenticatedOrganizationRoute: AuthenticatedOrganizationRouteWithChildren,
+  AuthenticatedAccountRoute: AuthenticatedAccountRoute,
 }
 
 const AuthenticatedRouteWithChildren = AuthenticatedRoute._addFileChildren(
