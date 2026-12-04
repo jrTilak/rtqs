@@ -16,7 +16,8 @@ if (
   new URLSearchParams(router.history.location.search).get('signedIn') === '1'
 ) {
   clearAuthCache()
-  router.history.replace('/')
+  const invitation = new URLSearchParams(router.history.location.search).get('invitation')
+  router.history.replace(invitation ? `/invitations/${encodeURIComponent(invitation)}` : '/')
 }
 
 createRoot(document.getElementById('root')!).render(

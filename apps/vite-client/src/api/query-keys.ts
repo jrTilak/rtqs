@@ -1,6 +1,15 @@
+import type { DirectoryQuery } from '@/api/modules/members/lib'
+
 export const queryKeys = {
   auth: {
     session: () => ['auth', 'session'] as const,
+  },
+  members: {
+    pages: (id: string) => ['members', id, 'pages'] as const,
+    page: (id: string, query: DirectoryQuery) => [...queryKeys.members.pages(id), query] as const,
+    role: (id: string) => ['members', id, 'role'] as const,
+    invitations: (id: string) => ['members', id, 'invitations'] as const,
+    invitation: (id: string) => ['invitation', id] as const,
   },
   organization: {
     list: () => ['organization', 'list'] as const,

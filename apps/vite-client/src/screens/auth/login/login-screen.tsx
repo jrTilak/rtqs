@@ -9,9 +9,14 @@ export function LoginScreen() {
   const login = useLocation({ select: (location) => location.state.login })
   const navigate = useNavigate({ from: '/auth/login' })
   const { data: session } = useSession()
-  const { error } = useSearch({ from: '/auth/login' })
+  const { error, invitation } = useSearch({ from: '/auth/login' })
   const confirming = !error && login?.step === 'check-email'
 
+  if (session && !error && invitation) {
+    return (
+      <Navigate to="/invitations/$invitationId" params={{ invitationId: invitation }} replace />
+    )
+  }
   if (session && !error) return <Navigate to="/" replace />
 
   return (
@@ -29,6 +34,7 @@ export function LoginScreen() {
           onEditEmail={() =>
             navigate({
               to: '.',
+              search: { invitation },
               replace: true,
               state: { login: { step: 'edit', email: login.email } },
             })
@@ -36,10 +42,17 @@ export function LoginScreen() {
         />
       ) : (
         <LoginForm
+          invitation={invitation}
           initialEmail={login?.email ?? ''}
-          onRetry={error ? () => navigate({ to: '.', search: {}, replace: true }) : undefined}
+          onRetry={
+            error ? () => navigate({ to: '.', search: { invitation }, replace: true }) : undefined
+          }
           onSubmit={(email) =>
-            navigate({ to: '.', search: {}, state: { login: { step: 'check-email', email } } })
+            navigate({
+              to: '.',
+              search: { invitation },
+              state: { login: { step: 'check-email', email } },
+            })
           }
         />
       )}

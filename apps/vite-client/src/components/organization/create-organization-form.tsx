@@ -1,3 +1,4 @@
+import { DialogActions } from '@/components/ui/dialog-actions'
 import { useRef } from 'react'
 import { Button, TextInput } from '@mantine/core'
 import { notifications } from '@mantine/notifications'
@@ -82,16 +83,17 @@ export function CreateOrganizationForm({
           )}
         </form.Field>
       )}
-      <div className={onCancel ? 'flex flex-wrap justify-end gap-2 border-t border-gray-200 pt-4' : 'grid'}>
-        {onCancel && (
-          <Button type="button" variant="default" onClick={onCancel} disabled={create.isPending}>
-            Cancel
+      {onCancel ? (
+        <DialogActions onCancel={onCancel} busy={create.isPending}>
+          <Button type="submit" loading={create.isPending}>
+            Create organization
           </Button>
-        )}
-        <Button type="submit" size={onCancel ? 'sm' : 'md'} loading={create.isPending}>
+        </DialogActions>
+      ) : (
+        <Button type="submit" size="md" loading={create.isPending}>
           Create organization
         </Button>
-      </div>
+      )}
     </Form>
   )
 }

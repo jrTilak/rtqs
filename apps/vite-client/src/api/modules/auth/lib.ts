@@ -28,11 +28,17 @@ export async function getSession() {
   return session
 }
 
-export async function sendMagicLink({ email }: { email: string }) {
+export async function sendMagicLink({ email, invitation }: { email: string; invitation?: string }) {
+  const callback = new URL('/?signedIn=1', router.origin)
+  const failure = new URL('/auth/login', router.origin)
+  if (invitation) {
+    callback.searchParams.set('invitation', invitation)
+    failure.searchParams.set('invitation', invitation)
+  }
   const result = await authClient.signIn.magicLink({
     email,
-    callbackURL: new URL('/?signedIn=1', router.origin).href,
-    errorCallbackURL: new URL('/auth/login', router.origin).href,
+    callbackURL: callback.href,
+    errorCallbackURL: failure.href,
   })
   if (!result.data?.status) {
     throw new Error(
@@ -48,9 +54,14 @@ export async function updateName(name: string) {
   if (error) throw new Error(error.message || 'Couldn’t update your name.')
 }
 
-export async function signOut() {
+export async function signOut(invitation?: string) {
   const { error } = await authClient.signOut()
   if (error) throw new Error(error.message ?? 'Couldn’t sign out.')
   clearAuthCache()
-  await router.navigate({ to: '/auth/login', replace: true, reloadDocument: true })
+  await router.navigate({
+    to: '/auth/login',
+    search: { invitation },
+    replace: true,
+    reloadDocument: true,
+  })
 }

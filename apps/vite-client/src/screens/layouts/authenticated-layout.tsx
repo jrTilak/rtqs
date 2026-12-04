@@ -1,10 +1,11 @@
 import { useIsRestoring } from '@tanstack/react-query'
-import { Navigate, Outlet } from '@tanstack/react-router'
+import { Navigate, Outlet, useParams } from '@tanstack/react-router'
 import { useSession } from '@/api/modules/auth/hooks'
 
 export function AuthenticatedLayout() {
   const restoring = useIsRestoring()
   const session = useSession()
+  const { invitationId } = useParams({ strict: false })
 
   if (!session.data) {
     if (restoring || session.isPending || session.isFetching) {
@@ -17,7 +18,10 @@ export function AuthenticatedLayout() {
     return (
       <Navigate
         to="/auth/login"
-        search={session.isError ? { error: 'session_unavailable' } : {}}
+        search={{
+          error: session.isError ? 'session_unavailable' : undefined,
+          invitation: invitationId,
+        }}
         replace
       />
     )

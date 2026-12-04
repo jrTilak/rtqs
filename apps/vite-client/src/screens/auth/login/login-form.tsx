@@ -8,6 +8,7 @@ import { P } from '@/components/ui/p'
 import { loginSchema } from './schema'
 
 type LoginFormProps = {
+  invitation?: string
   initialEmail: string
   onRetry?: () => Promise<void>
   onSubmit: (email: string) => Promise<void>
@@ -15,7 +16,7 @@ type LoginFormProps = {
 
 const errorToastId = 'magic-link-request-error'
 
-export function LoginForm({ initialEmail, onRetry, onSubmit }: LoginFormProps) {
+export function LoginForm({ invitation, initialEmail, onRetry, onSubmit }: LoginFormProps) {
   const mutation = useSendMagicLink()
   const form = useForm({
     defaultValues: { email: initialEmail },
@@ -25,7 +26,7 @@ export function LoginForm({ initialEmail, onRetry, onSubmit }: LoginFormProps) {
       notifications.hide(errorToastId)
       await onRetry?.()
       mutation.mutate(
-        { email },
+        { email, invitation },
         {
           onSuccess: () => onSubmit(email),
           onError: (error) =>

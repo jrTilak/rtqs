@@ -8,12 +8,12 @@ import { defineConfig } from 'vite'
 export default defineConfig({
   resolve: { tsconfigPaths: true },
   server: {
-    proxy: { '/api/auth': 'http://127.0.0.1:3000' },
+    proxy: { '/api': 'http://127.0.0.1:3000' },
   },
   plugins: [
     tailwindcss(),
     tanstackRouter({ target: 'react', autoCodeSplitting: true }),
     react(),
-    babel({ presets: [reactCompilerPreset()] })
+    babel({ presets: [reactCompilerPreset()] }),
   ],
 })

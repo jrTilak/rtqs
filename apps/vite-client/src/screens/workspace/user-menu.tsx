@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { Avatar, Menu, UnstyledButton } from '@mantine/core'
 import { Link } from '@tanstack/react-router'
 import { IconChevronUp, IconLogout, IconSettings } from '@tabler/icons-react'
-import { SignOutDialog } from './sign-out-dialog'
+import { SignOutDialog } from '@/components/auth/sign-out-dialog'
 
 export function UserMenu({
   label,

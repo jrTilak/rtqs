@@ -1,5 +1,6 @@
+import { AppDialog } from '@/components/ui/app-dialog'
 import { useState } from 'react'
-import { Menu, Modal } from '@mantine/core'
+import { Menu } from '@mantine/core'
 import { notifications } from '@mantine/notifications'
 import { IconBuildingCommunity, IconCheck, IconPlus, IconSelector } from '@tabler/icons-react'
 import { useSwitchOrganization } from '@/api/modules/organization/hooks'
@@ -79,25 +80,11 @@ export function OrganizationSwitcher({ organizations, activeId, compact, onSelec
           </Menu.Item>
         </Menu.Dropdown>
       </Menu>
-      <Modal
+      <AppDialog
         opened={creating}
         onClose={() => setCreating(false)}
-        title={
-          <span className="flex items-center gap-3">
-            <span className="grid size-9 place-items-center rounded-sm bg-brand text-white">
-              <IconBuildingCommunity size={20} aria-hidden />
-            </span>
-            New organization
-          </span>
-        }
-        classNames={{
-          content: 'rounded-sm',
-          header: 'border-b border-indigo-100 bg-cloud px-5 py-4 sm:px-6',
-          title: 'text-xl font-semibold tracking-tight text-ink',
-          body: 'p-5 sm:p-6',
-        }}
-        size={460}
-        centered
+        title="New organization"
+        icon={IconBuildingCommunity}
       >
         <CreateOrganizationForm
           withSlug
@@ -107,7 +94,7 @@ export function OrganizationSwitcher({ organizations, activeId, compact, onSelec
             onSelect()
           }}
         />
-      </Modal>
+      </AppDialog>
     </>
   )
 }
