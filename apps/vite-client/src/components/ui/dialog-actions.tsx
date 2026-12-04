@@ -3,11 +3,13 @@ import { Button } from '@mantine/core'
 
 export function DialogActions({
   onCancel,
+  cancelLabel = 'Cancel',
   busy,
   focusCancel,
   children,
 }: {
   onCancel: () => void
+  cancelLabel?: string
   busy: boolean
   focusCancel?: boolean
   children: ReactNode
@@ -21,7 +23,7 @@ export function DialogActions({
         data-autofocus={focusCancel || undefined}
         onClick={onCancel}
       >
-        Cancel
+        {cancelLabel}
       </Button>
       {children}
     </div>

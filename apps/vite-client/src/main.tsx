@@ -10,7 +10,7 @@ import '@fontsource-variable/dm-sans'
 import { cssVariablesResolver, theme } from '@/theme'
 import './styles.css'
 
-// A verified magic link starts a new session. Reset before restoring persisted queries.
+// A successful sign-in starts a new session. Reset before restoring persisted queries.
 if (
   router.history.location.pathname === '/' &&
   new URLSearchParams(router.history.location.search).get('signedIn') === '1'

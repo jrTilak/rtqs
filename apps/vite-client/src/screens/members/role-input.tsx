@@ -1,23 +1,30 @@
-import { NativeSelect } from '@mantine/core'
+import { Select } from '@mantine/core'
 import { type MemberRole, roleLabel } from '@/api/modules/members/lib'
 
 export function RoleInput({
   value,
   onChange,
   owner,
+  position = 'bottom-start',
 }: {
   value: MemberRole
   onChange: (value: MemberRole) => void
   owner: boolean
+  position?: 'top-start' | 'bottom-start'
 }) {
-  const roles = owner ? ['member', 'admin', 'owner'] : ['member', 'admin']
+  const roles: MemberRole[] = owner ? ['member', 'admin', 'owner'] : ['member', 'admin']
   return (
-    <NativeSelect
+    <Select<MemberRole>
       size="md"
       label="Role"
       value={value}
+      allowDeselect={false}
+      comboboxProps={{ position, width: 'target', withinPortal: true }}
+      floatingHeight={position === 'top-start' ? 'viewport' : undefined}
       data={roles.map((role) => ({ value: role, label: roleLabel(role) }))}
-      onChange={(event) => onChange(event.currentTarget.value as MemberRole)}
+      onChange={(role) => {
+        if (role !== null) onChange(role)
+      }}
     />
   )
 }

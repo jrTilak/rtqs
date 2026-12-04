@@ -52,3 +52,8 @@ export async function updateOrganization({
   })
   if (error) throw new Error(error.message || 'Couldn’t update the organization.')
 }
+
+export async function deleteOrganization(organizationId: string) {
+  const { error } = await authClient.organization.delete({ organizationId })
+  if (error) throw new Error(error.message || 'Couldn’t delete the organization.')
+}

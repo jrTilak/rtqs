@@ -3,7 +3,11 @@ import { queryKeys } from '@/api/query-keys'
 import * as api from './lib'
 
 export function useMemberRole(id: string) {
-  return useQuery({ queryKey: queryKeys.members.role(id), queryFn: () => api.getMemberRole(id) })
+  return useQuery({
+    queryKey: queryKeys.members.role(id),
+    queryFn: () => api.getMemberRole(id),
+    enabled: Boolean(id),
+  })
 }
 
 export function useMembers(id: string, query: api.DirectoryQuery) {
@@ -23,9 +27,16 @@ export function useInvitations(id: string) {
 export function useInviteMember(id: string) {
   const client = useQueryClient()
   return useMutation({
-    mutationFn: ({ email, role }: { email: string; role: api.MemberRole }) =>
-      api.inviteMember(id, email, role),
-    onSuccess: () => client.invalidateQueries({ queryKey: queryKeys.members.invitations(id) }),
+    mutationFn: ({
+      email,
+      role,
+      resend,
+    }: {
+      email: string
+      role: api.MemberRole
+      resend?: boolean
+    }) => api.inviteMember(id, email, role, resend),
+    onSettled: () => client.invalidateQueries({ queryKey: queryKeys.members.invitations(id) }),
   })
 }
 

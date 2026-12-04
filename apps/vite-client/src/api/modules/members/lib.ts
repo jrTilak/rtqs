@@ -72,9 +72,20 @@ export async function listInvitations(organizationId: string) {
   )
 }
 
-export async function inviteMember(organizationId: string, email: string, role: MemberRole) {
-  const { error } = await authClient.organization.inviteMember({ organizationId, email, role })
-  if (error) throw new Error(error.message || 'Couldn’t send the invitation.')
+export async function inviteMember(
+  organizationId: string,
+  email: string,
+  role: MemberRole,
+  resend = false,
+) {
+  const { error } = await authClient.organization.inviteMember({
+    organizationId,
+    email,
+    role,
+    resend,
+  })
+  if (error)
+    throw new Error(error.message || 'Couldn’t send the invitation.', { cause: error.code })
 }
 
 export async function cancelInvitation(invitationId: string) {

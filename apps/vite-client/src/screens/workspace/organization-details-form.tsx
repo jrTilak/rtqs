@@ -11,12 +11,13 @@ export function OrganizationDetailsForm({
   organization: { id: string; name: string; slug: string }
 }) {
   const permission = useCanUpdateOrganization(organization.id)
+  const editable = permission.data === true && !permission.isError
   const update = useUpdateOrganization()
   const form = useForm({
     defaultValues: { name: organization.name, slug: organization.slug },
     validators: { onBlur: organizationWithSlugSchema, onSubmit: organizationWithSlugSchema },
     onSubmit: ({ value }) => {
-      if (!permission.data || update.isPending) return
+      if (!editable || update.isPending) return
       const details = organizationWithSlugSchema.parse(value)
       update.mutate(
         { id: organization.id, ...details },
@@ -31,47 +32,53 @@ export function OrganizationDetailsForm({
     },
   })
   return (
-    <Form form={form} className="grid max-w-xl gap-5 px-5 py-6 sm:px-8">
-      {(['name', 'slug'] as const).map((key) => (
-        <form.Field key={key} name={key}>
-          {(field) => (
-            <TextInput
-              label={key === 'name' ? 'Organization name' : 'Organization slug'}
-              name={key}
-              value={field.state.value}
-              readOnly={!permission.data || update.isPending}
-              onChange={(event) => field.handleChange(event.currentTarget.value)}
-              onBlur={field.handleBlur}
-              error={field.state.meta.isTouched && field.state.meta.errors[0]?.message}
-            />
-          )}
-        </form.Field>
-      ))}
+    <Form form={form}>
+      <div className="divide-y divide-gray-100 px-5 py-1 sm:px-8 sm:py-2">
+        {(['name', 'slug'] as const).map((key) => (
+          <form.Field key={key} name={key}>
+            {(field) => (
+              <TextInput
+                size="md"
+                classNames={{
+                  root: 'grid min-w-0 gap-2 py-5 sm:grid-cols-[minmax(9rem,2fr)_minmax(0,3fr)] sm:items-baseline sm:gap-x-6 sm:gap-y-1 sm:py-6',
+                  label: 'text-sm font-semibold text-ink',
+                  input: 'text-sm read-only:bg-cloud',
+                  error: 'sm:col-start-2',
+                }}
+                label={key === 'name' ? 'Organization name' : 'Organization slug'}
+                name={key}
+                value={field.state.value}
+                readOnly={!editable || update.isPending}
+                onChange={(event) => field.handleChange(event.currentTarget.value)}
+                onBlur={field.handleBlur}
+                error={field.state.meta.isTouched && field.state.meta.errors[0]?.message}
+              />
+            )}
+          </form.Field>
+        ))}
+      </div>
       {permission.isError && (
-        <div>
+        <div className="px-5 pb-5 sm:px-8">
           <p role="alert">{permission.error.message}</p>
           <Button variant="default" mt="xs" onClick={() => void permission.refetch()}>
             Try again
           </Button>
         </div>
       )}
-      {permission.data && (
-        <form.Subscribe
-          selector={({ values }) =>
-            values.name.trim() === organization.name && values.slug.trim() === organization.slug
-          }
-        >
-          {(unchanged) => (
-            <Button
-              type="submit"
-              className="justify-self-start"
-              disabled={unchanged}
-              loading={update.isPending}
-            >
-              Save changes
-            </Button>
-          )}
-        </form.Subscribe>
+      {editable && (
+        <footer className="flex justify-end border-t border-gray-200 bg-cloud px-5 py-4 sm:px-8">
+          <form.Subscribe
+            selector={({ values }) =>
+              values.name.trim() === organization.name && values.slug.trim() === organization.slug
+            }
+          >
+            {(unchanged) => (
+              <Button type="submit" disabled={unchanged} loading={update.isPending}>
+                Save changes
+              </Button>
+            )}
+          </form.Subscribe>
+        </footer>
       )}
     </Form>
   )

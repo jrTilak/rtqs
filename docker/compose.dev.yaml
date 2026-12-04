@@ -34,6 +34,8 @@ services:
     init: true
     environment:
       NODE_ENV: development
+      GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
+      GOOGLE_CLIENT_SECRET: ${GOOGLE_CLIENT_SECRET:-}
       PORT: "3000"
       MAILPIT_URL: http://mailpit:8025
       CLIENT_BASE_URL: http://localhost:5173

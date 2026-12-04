@@ -25,7 +25,7 @@ export function LoginScreen() {
         <Alert color="red" title="Couldn’t sign in" mt="md">
           {error === 'session_unavailable'
             ? 'We couldn’t check your session. Please try again.'
-            : 'This sign-in link could not be verified. Request a new link below.'}
+            : 'Sign-in didn’t finish. Try Google again or request a new magic link.'}
         </Alert>
       )}
       {confirming ? (

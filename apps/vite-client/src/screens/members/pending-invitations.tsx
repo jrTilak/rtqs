@@ -1,42 +1,77 @@
 import { Alert, Button } from '@mantine/core'
-import { notifications } from '@mantine/notifications'
-import { useCancelInvitation, useInvitations } from '@/api/modules/members/hooks'
-import { roleLabel } from '@/api/modules/members/lib'
+import { IconUserPlus } from '@tabler/icons-react'
+import { useInvitations } from '@/api/modules/members/hooks'
+import { InvitationActions } from './invitation-actions'
+import { MemberRoleBadge } from './member-role-badge'
 
-export function PendingInvitations({ id }: { id: string }) {
+const dateFormat = new Intl.DateTimeFormat(undefined, { dateStyle: 'medium', timeStyle: 'short' })
+
+export function PendingInvitations({ id, onInvite }: { id: string; onInvite: () => void }) {
   const invitations = useInvitations(id)
-  const cancel = useCancelInvitation(id)
-  if (invitations.isError) return <Alert color="red">{invitations.error.message}</Alert>
-  if (!invitations.data?.length) return null
   return (
-    <section>
-      <h2 className="mb-3 text-lg font-semibold">Pending invitations</h2>
-      <ul className="divide-y divide-gray-200 rounded-sm border border-gray-200">
-        {invitations.data.map((invite) => (
-          <li key={invite.id} className="flex items-center gap-3 px-4 py-3">
-            <div className="min-w-0 flex-1">
-              <p className="truncate text-sm font-medium" title={invite.email}>
-                {invite.email}
-              </p>
-              <span className="text-xs text-gray-600">{roleLabel(invite.role ?? 'member')}</span>
-            </div>
-            <Button
-              variant="subtle"
-              color="gray"
-              size="xs"
-              aria-label={`Cancel invitation for ${invite.email}`}
-              disabled={cancel.isPending}
-              onClick={() =>
-                cancel.mutate(invite.id, {
-                  onError: (error) => notifications.show({ color: 'red', message: error.message }),
-                })
-              }
-            >
-              Cancel invitation
-            </Button>
-          </li>
-        ))}
-      </ul>
+    <section className="min-w-0 rounded-sm border border-gray-200 bg-white">
+      <div className="flex justify-end px-4 py-4 sm:px-5">
+        <Button leftSection={<IconUserPlus size={16} />} onClick={onInvite}>
+          Invite member
+        </Button>
+      </div>
+      {invitations.isError ? (
+        <Alert color="red">
+          {invitations.error.message}{' '}
+          <Button size="xs" variant="subtle" onClick={() => void invitations.refetch()}>
+            Try again
+          </Button>
+        </Alert>
+      ) : !invitations.data ? (
+        <p className="px-4 pb-4 text-sm" role="status">
+          Loading invitations…
+        </p>
+      ) : invitations.data.length === 0 ? (
+        <p className="border-t border-gray-200 px-4 py-8 text-center text-sm text-gray-600">
+          No pending invitations.
+        </p>
+      ) : (
+        <div className="overflow-x-auto">
+          <table
+            aria-label="Pending invitations"
+            className="w-full min-w-[640px] text-left text-sm"
+          >
+            <thead className="border-y border-gray-200 bg-cloud text-xs text-gray-600">
+              <tr>
+                {['Email', 'Role', 'Expires'].map((label) => (
+                  <th scope="col" className="px-4 py-3" key={label}>
+                    {label}
+                  </th>
+                ))}
+                <th scope="col">
+                  <span className="sr-only">Actions</span>
+                </th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-gray-100">
+              {invitations.data.map((invite) => {
+                const role = invite.role ?? 'member'
+                return (
+                  <tr key={invite.id}>
+                    <td className="max-w-64 truncate px-4 py-3 font-medium" title={invite.email}>
+                      {invite.email}
+                    </td>
+                    <td className="px-4 py-3">
+                      <MemberRoleBadge role={role} />
+                    </td>
+                    <td className="whitespace-nowrap px-4 py-3 text-gray-600">
+                      {dateFormat.format(new Date(invite.expiresAt))}
+                    </td>
+                    <td className="px-3 py-2">
+                      <InvitationActions organizationId={id} invitation={invite} />
+                    </td>
+                  </tr>
+                )
+              })}
+            </tbody>
+          </table>
+        </div>
+      )}
     </section>
   )
 }

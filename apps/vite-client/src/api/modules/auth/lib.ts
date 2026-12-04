@@ -1,3 +1,4 @@
+import { z } from 'zod'
 import { clearAuthCache, queryClient } from '@/api/query-client'
 import { queryKeys } from '@/api/query-keys'
 import { router } from '@/router'
@@ -28,18 +29,26 @@ export async function getSession() {
   return session
 }
 
-export async function sendMagicLink({ email, invitation }: { email: string; invitation?: string }) {
+function signInCallbacks(invitation?: string) {
   const callback = new URL('/?signedIn=1', router.origin)
   const failure = new URL('/auth/login', router.origin)
   if (invitation) {
     callback.searchParams.set('invitation', invitation)
     failure.searchParams.set('invitation', invitation)
   }
-  const result = await authClient.signIn.magicLink({
-    email,
-    callbackURL: callback.href,
-    errorCallbackURL: failure.href,
+  return { callbackURL: callback.href, errorCallbackURL: failure.href }
+}
+
+export async function signInWithGoogle(invitation?: string) {
+  const { error } = await authClient.signIn.social({
+    provider: 'google',
+    ...signInCallbacks(invitation),
   })
+  if (error) throw new Error('Google sign-in is unavailable. Try again or use a magic link.')
+}
+
+export async function sendMagicLink({ email, invitation }: { email: string; invitation?: string }) {
+  const result = await authClient.signIn.magicLink({ email, ...signInCallbacks(invitation) })
   if (!result.data?.status) {
     throw new Error(
       result.error?.status === 429
@@ -64,4 +73,30 @@ export async function signOut(invitation?: string) {
     replace: true,
     reloadDocument: true,
   })
+}
+
+const googleConnectionSchema = z.object({
+  enabled: z.boolean(),
+  accounts: z.array(z.object({ id: z.string() })),
+})
+
+export async function getGoogleConnection() {
+  const response = await fetch('/api/account/connections/google')
+  if (!response.ok) throw new Error('Couldn’t load your Google connection.')
+  return googleConnectionSchema.parse(await response.json())
+}
+
+export async function connectGoogle() {
+  const callbackURL = new URL('/account', router.origin).href
+  const { error } = await authClient.linkSocial({
+    provider: 'google',
+    callbackURL,
+    errorCallbackURL: callbackURL,
+  })
+  if (error) throw new Error(error.message || 'Couldn’t connect Google.')
+}
+
+export async function disconnectGoogle(accountId: string) {
+  const { error } = await authClient.unlinkAccount({ accountId })
+  if (error) throw new Error(error.message || 'Couldn’t disconnect Google.')
 }

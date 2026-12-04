@@ -78,7 +78,9 @@ export function MemberActions({
           if (!busy) close()
         }}
       >
-        {action === 'role' && <RoleInput value={role} owner={owner} onChange={setRole} />}
+        {action === 'role' && (
+          <RoleInput position="top-start" value={role} owner={owner} onChange={setRole} />
+        )}
         {action === 'remove' && (
           <p className="text-sm text-gray-600">They will lose access to this organization.</p>
         )}
