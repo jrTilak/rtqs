@@ -38,6 +38,7 @@ services:
       MAILPIT_URL: http://mailpit:8025
       SERVER_BASE_URL: http://localhost:3000
       DATABASE_URL: postgresql://rtqs:rtqs_dev@postgres:5432/rtqs
+      BETTER_AUTH_TRUSTED_ORIGINS: http://localhost:5173
       BETTER_AUTH_SECRET: rtqs-local-development-only-auth-secret
     ports:
       - "127.0.0.1:3000:3000"

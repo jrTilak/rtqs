@@ -7,6 +7,9 @@ import { defineConfig } from 'vite'
 // https://vite.dev/config/
 export default defineConfig({
   resolve: { tsconfigPaths: true },
+  server: {
+    proxy: { '/api/auth': 'http://127.0.0.1:3000' },
+  },
   plugins: [
     tailwindcss(),
     tanstackRouter({ target: 'react', autoCodeSplitting: true }),
