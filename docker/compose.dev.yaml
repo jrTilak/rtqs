@@ -1,0 +1,41 @@
+# Local development: docker compose -f docker/compose.dev.yaml up --build
+name: rtqs-dev
+
+services:
+  postgres:
+    image: postgres:18
+    environment:
+      POSTGRES_USER: rtqs
+      POSTGRES_DB: rtqs
+      POSTGRES_PASSWORD: rtqs_dev
+    volumes:
+      - postgres-data:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "rtqs", "-d", "rtqs"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+  server:
+    build:
+      context: ..
+      dockerfile: apps/nestjs-server/Dockerfile
+      target: build
+    depends_on:
+      postgres:
+        condition: service_healthy
+    init: true
+    environment:
+      NODE_ENV: development
+      PORT: "3000"
+      SERVER_BASE_URL: http://localhost:3000
+      DATABASE_URL: postgresql://rtqs:rtqs_dev@postgres:5432/rtqs
+      BETTER_AUTH_SECRET: rtqs-local-development-only-auth-secret
+    ports:
+      - "127.0.0.1:3000:3000"
+    volumes:
+      - ../apps/nestjs-server/src:/app/apps/nestjs-server/src:ro
+    command: ["sh", "-ec", "pnpm exec drizzle-kit migrate --config=src/modules/db/drizzle.config.ts && exec pnpm exec nest start --watch"]
+
+volumes:
+  postgres-data:
