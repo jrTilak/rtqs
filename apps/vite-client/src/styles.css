@@ -1,0 +1,24 @@
+@layer theme, base, mantine, components, utilities;
+@import 'tailwindcss';
+@import '@mantine/core/styles.layer.css';
+
+@theme inline {
+  --font-sans: var(--mantine-font-family);
+  --color-brand: var(--mantine-color-indigo-7);
+  --color-ink: var(--rtqs-ink);
+  --color-cloud: var(--rtqs-cloud);
+  --color-highlight: var(--rtqs-lime);
+}
+
+@layer base {
+  :where(
+    button,
+    a[href],
+    summary,
+    select,
+    [role='button'],
+    input:is([type='button'], [type='submit'], [type='reset'], [type='checkbox'], [type='radio'])
+  ):where(:not(:disabled, [aria-disabled='true'], [data-disabled])) {
+    @apply cursor-pointer;
+  }
+}

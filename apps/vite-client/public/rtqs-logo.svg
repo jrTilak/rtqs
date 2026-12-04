@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="13 17 136 133">
+  <title>RTQS</title>
+  <defs>
+    <linearGradient id="indigo" x2="1" y2="1" gradientUnits="objectBoundingBox">
+      <stop stop-color="#4134c8"/>
+      <stop offset="1" stop-color="#4335c0"/>
+    </linearGradient>
+    <linearGradient id="lime" x2="1" y2="1" gradientUnits="objectBoundingBox">
+      <stop stop-color="#d3f63b"/>
+      <stop offset="1" stop-color="#d9f441"/>
+    </linearGradient>
+  </defs>
+  <g fill="url(#indigo)">
+    <rect x="18.8" y="22.5" width="54.8" height="54.8" rx="11.4"/>
+    <path d="M90 22.4h33.3c6.8 0 11.4 4.7 11.4 11.4v29.8c0 6.5-3.4 10.1-10 10.7l-32 3.1c-8.2.8-13.7-3.8-13.7-11.1V34c0-7 4.5-11.6 11-11.6Z"/>
+    <rect x="18.4" y="82" width="55.3" height="56" rx="11.3"/>
+  </g>
+  <rect x="80.1" y="81.5" width="60.3" height="60.2" rx="11.7" fill="url(#lime)" transform="rotate(-11 110.25 111.6)"/>
+  <path d="m93.7 113.5 13.7 9.2 17.8-25.4" fill="none" stroke="#17151d" stroke-width="9.4" stroke-linejoin="round" stroke-linecap="square"/>
+</svg>

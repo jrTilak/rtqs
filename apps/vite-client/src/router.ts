@@ -13,4 +13,8 @@ declare module '@tanstack/react-router' {
   interface Register {
     router: typeof router
   }
+
+  interface HistoryState {
+    login?: { step: 'edit' | 'check-email'; email: string }
+  }
 }
