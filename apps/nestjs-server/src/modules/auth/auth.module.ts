@@ -62,7 +62,10 @@ const authLogger = new Logger('BetterAuth');
                       url: url.href,
                     }),
                   },
-                  { queue: MailQueueName.Regular },
+                  {
+                    queue: MailQueueName.Regular,
+                    template: 'organization-invitation',
+                  },
                 );
               },
             }),
@@ -78,7 +81,10 @@ const authLogger = new Logger('BetterAuth');
                         url,
                       }),
                     },
-                    { queue: MailQueueName.HighPriority },
+                    {
+                      queue: MailQueueName.HighPriority,
+                      template: 'magic-link',
+                    },
                   );
                 } catch {
                   throw new APIError('BAD_GATEWAY', {

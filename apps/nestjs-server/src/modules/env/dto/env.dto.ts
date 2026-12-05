@@ -7,6 +7,15 @@ export const appEnvSchema = z.object().extend({
   ...dbEnvSchema.shape,
   ...authEnvSchema.shape,
   ...mailEnvSchema.shape,
+  LOG_LEVEL: z
+    .enum(['verbose', 'debug', 'log', 'warn', 'error', 'fatal'])
+    .default('log')
+    .meta({
+      description:
+        'Minimum NestJS log level. Debug and verbose include HTTP requests and queued job IDs.',
+      example: 'log',
+      required: false,
+    }),
   APP_NAME: z.string().trim().min(1).default('RTQS').meta({
     description:
       'Application name used by authentication and in outgoing emails.',

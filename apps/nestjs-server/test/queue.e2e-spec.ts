@@ -1,4 +1,5 @@
 import { randomUUID } from 'node:crypto';
+import { Logger } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
 import { PgBoss } from 'pg-boss';
 import { z } from 'zod';
@@ -57,6 +58,9 @@ it.runIf(process.env.RUN_DB_TESTS === '1')(
     const boss = new PgBoss(process.env.DATABASE_URL!);
     await boss.start();
     const factory = new QueueFactory(boss);
+    const logError = vi
+      .spyOn(Logger.prototype, 'error')
+      .mockImplementation(() => {});
     try {
       const name = 'test-' + randomUUID();
       await boss.createQueue(name, { retryLimit: 2 });
@@ -66,7 +70,12 @@ it.runIf(process.env.RUN_DB_TESTS === '1')(
         { retryLimit: 0 },
       );
       const id = await queue.add({ subject: 'Queued mail' });
-      const handler = vi.fn().mockRejectedValue(new Error('SMTP unavailable'));
+      const handler = vi.fn().mockRejectedValue(
+        Object.assign(new Error('SMTP rejected recipient@example.test'), {
+          code: 'EENVELOPE',
+          responseCode: 550,
+        }),
+      );
       await queue.process(handler);
       await vi.waitFor(
         async () => {
@@ -82,7 +91,9 @@ it.runIf(process.env.RUN_DB_TESTS === '1')(
       expect(handler).toHaveBeenCalledExactlyOnceWith({
         subject: 'Queued mail',
       });
+      expect(logError).toHaveBeenCalledWith(`Job ${id} failed`);
     } finally {
+      logError.mockRestore();
       await factory.beforeApplicationShutdown();
     }
   },

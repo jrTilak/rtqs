@@ -34,7 +34,7 @@ it.runIf(process.env.RUN_DB_TESTS === '1')(
       );
       expect(send).toHaveBeenCalledExactlyOnceWith(
         expect.objectContaining({ to: email }),
-        { queue: MailQueueName.HighPriority },
+        { queue: MailQueueName.HighPriority, template: 'magic-link' },
       );
     } finally {
       await app.close();

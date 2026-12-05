@@ -1,4 +1,4 @@
-import { Inject, Injectable, type OnModuleInit } from '@nestjs/common';
+import { Inject, Injectable, Logger, type OnModuleInit } from '@nestjs/common';
 import nodemailer from 'nodemailer';
 import { EnvService } from '@/modules/env/env.service.js';
 import {
@@ -7,9 +7,11 @@ import {
 } from '@/modules/queue/queue.factory.js';
 import { MailQueueName } from './const.js';
 import { mailJobSchema, type MailJobDto } from './dto/mail-job.dto.js';
+import type { TemplateValues } from './templates/template-values.js';
 
 @Injectable()
 export class MailService implements OnModuleInit {
+  private readonly logger = new Logger(MailService.name);
   private readonly transport;
   private readonly queues = new Map<
     MailQueueName,
@@ -42,13 +44,21 @@ export class MailService implements OnModuleInit {
         async (message) => {
           const { rejected } = await this.transport.sendMail(message);
           if (rejected.length) {
-            throw new Error(`SMTP rejected ${rejected.length} recipient(s).`);
+            throw Object.assign(
+              new Error(`SMTP rejected ${rejected.length} recipient(s).`),
+              {
+                code: 'SMTP_PARTIAL_REJECTION',
+              },
+            );
           }
         },
         { pollingIntervalSeconds: intervals[name] },
       );
       this.queues.set(name, queue);
     }
+    this.logger.log(
+      `Mail workers ready: ${[...this.queues.keys()].join(', ')}`,
+    );
   }
 
   /**
@@ -58,11 +68,19 @@ export class MailService implements OnModuleInit {
    */
   async send(
     message: MailJobDto,
-    options: { queue: MailQueueName },
+    options: { queue: MailQueueName; template?: keyof TemplateValues },
   ): Promise<true> {
     const queue = this.queues.get(options.queue);
     if (!queue) throw new Error('Mail queue is unavailable.');
-    await queue.add(message);
+    const jobId = await queue.add(message);
+    if (options.template) {
+      this.logger.debug({
+        message: 'Queued template email',
+        template: options.template,
+        queue: options.queue,
+        jobId,
+      });
+    }
     return true;
   }
 }

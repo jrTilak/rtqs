@@ -1,5 +1,5 @@
 import { isDeepStrictEqual } from 'node:util';
-import type { BeforeApplicationShutdown } from '@nestjs/common';
+import { Logger, type BeforeApplicationShutdown } from '@nestjs/common';
 import { PgBoss, type QueueOptions, type WorkOptions } from 'pg-boss';
 import type { z } from 'zod';
 
@@ -37,6 +37,7 @@ export class QueueFactory implements BeforeApplicationShutdown {
       await this.boss.updateQueue(name, options);
     }
     const boss = this.boss;
+    const logger = new Logger(`Queue:${name}`);
     return {
       /**
        * Validates the input and stores it in PostgreSQL for a worker to process.
@@ -50,6 +51,7 @@ export class QueueFactory implements BeforeApplicationShutdown {
         await schema.parseAsync(data);
         const id = await boss.send(name, data, options);
         if (!id) throw new Error(`Could not enqueue a job in ${name}.`);
+        logger.debug(`Enqueued job ${id}`);
         return id;
       },
       /**
@@ -67,7 +69,12 @@ export class QueueFactory implements BeforeApplicationShutdown {
           name,
           { batchSize: 1, pollingIntervalSeconds: 1, ...options },
           async ([job]) => {
-            await handler(await schema.parseAsync(job.data));
+            try {
+              await handler(await schema.parseAsync(job.data));
+            } catch (error) {
+              logger.error(`Job ${job.id} failed`);
+              throw error;
+            }
           },
         );
       },

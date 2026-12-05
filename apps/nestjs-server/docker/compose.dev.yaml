@@ -35,6 +35,7 @@ services:
     environment:
       NODE_ENV: development
       APP_NAME:
+      LOG_LEVEL: ${LOG_LEVEL:-verbose}
       PORT: "3000"
       SMTP_URL: ${SMTP_URL:-smtp://mailpit:1025}
       MAIL_FROM_NAME: ${MAIL_FROM_NAME:-${APP_NAME:-RTQS}}
