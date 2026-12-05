@@ -1,7 +1,7 @@
 import { z } from 'zod';
 
 const recipient = z.union([
-  z.string().min(1),
+  z.string().trim().min(1),
   z.strictObject({ name: z.string(), address: z.email() }),
 ]);
 

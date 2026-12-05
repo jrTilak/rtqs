@@ -1,5 +1,5 @@
 import { Inject, Injectable, type OnModuleInit } from '@nestjs/common';
-import nodemailer, { type Transporter } from 'nodemailer';
+import nodemailer from 'nodemailer';
 import { EnvService } from '@/modules/env/env.service.js';
 import {
   QueueFactory,
@@ -10,7 +10,7 @@ import { mailJobSchema, type MailJobDto } from './dto/mail-job.dto.js';
 
 @Injectable()
 export class MailService implements OnModuleInit {
-  private readonly transport: Transporter;
+  private readonly transport;
   private readonly queues = new Map<
     MailQueueName,
     QueueHandle<typeof mailJobSchema>
@@ -40,7 +40,10 @@ export class MailService implements OnModuleInit {
       });
       await queue.process(
         async (message) => {
-          await this.transport.sendMail(message);
+          const { rejected } = await this.transport.sendMail(message);
+          if (rejected.length) {
+            throw new Error(`SMTP rejected ${rejected.length} recipient(s).`);
+          }
         },
         { pollingIntervalSeconds: intervals[name] },
       );

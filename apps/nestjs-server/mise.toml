@@ -59,5 +59,5 @@ description = "Debug tests with the Node inspector and file parallelism disabled
 run = "pnpm exec vitest --inspect-brk --no-file-parallelism"
 
 [tasks."test:e2e"]
-description = "Run the end-to-end test suite"
-run = "pnpm exec vitest run --config ./vitest.config.e2e.ts"
+description = "Run integration and end-to-end tests with disposable PostgreSQL and Mailpit services"
+run = "bash test/run-e2e.sh"

@@ -78,8 +78,16 @@ it('routes each message to the selected queue and lets its worker handle SMTP', 
       expect(queue.add).toHaveBeenCalledExactlyOnceWith(message);
     }
     expect(sendMail).not.toHaveBeenCalled();
+    sendMail.mockResolvedValueOnce({ rejected: [] });
     await high.process.mock.calls[0][0](message);
     expect(sendMail).toHaveBeenCalledWith(message);
+    sendMail.mockResolvedValueOnce({
+      accepted: [message.to[0]],
+      rejected: [message.to[1]],
+    });
+    await expect(regular.process.mock.calls[0][0](message)).rejects.toThrow(
+      'SMTP rejected 1 recipient',
+    );
     sendMail.mockRejectedValueOnce(new Error('SMTP failed'));
     await expect(regular.process.mock.calls[0][0](message)).rejects.toThrow(
       'SMTP failed',

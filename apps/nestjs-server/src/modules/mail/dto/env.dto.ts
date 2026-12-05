@@ -6,7 +6,7 @@ const queueIntervalSeconds = z
   .pipe(z.coerce.number<string>().min(0.5).max(86400));
 
 export const mailEnvSchema = z.object({
-  SMTP_URL: z.url({ protocol: /^smtps?$/ }).meta({
+  SMTP_URL: z.url({ protocol: /^smtps?$/, hostname: /.+/ }).meta({
     description:
       'SMTP connection URL. Include credentials when the relay requires authentication.',
     example: 'smtp://127.0.0.1:1025',

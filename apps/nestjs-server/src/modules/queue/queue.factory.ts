@@ -1,3 +1,4 @@
+import { isDeepStrictEqual } from 'node:util';
 import type { BeforeApplicationShutdown } from '@nestjs/common';
 import { PgBoss, type QueueOptions, type WorkOptions } from 'pg-boss';
 import type { z } from 'zod';
@@ -43,9 +44,11 @@ export class QueueFactory implements BeforeApplicationShutdown {
        * @throws If validation fails or the job cannot be enqueued.
        */
       async add(payload: z.input<S>): Promise<string> {
-        schema.parse(payload);
-        // Keep the input representation so schema transformations run on the same data in the worker.
-        const id = await boss.send(name, payload, options);
+        // A JSON conversion (e.g. NaN to null) must neither hide invalid input nor create an invalid job.
+        const data: object = JSON.parse(JSON.stringify(payload));
+        if (!isDeepStrictEqual(payload, data)) await schema.parseAsync(payload);
+        await schema.parseAsync(data);
+        const id = await boss.send(name, data, options);
         if (!id) throw new Error(`Could not enqueue a job in ${name}.`);
         return id;
       },
@@ -64,7 +67,7 @@ export class QueueFactory implements BeforeApplicationShutdown {
           name,
           { batchSize: 1, pollingIntervalSeconds: 1, ...options },
           async ([job]) => {
-            await handler(schema.parse(job.data));
+            await handler(await schema.parseAsync(job.data));
           },
         );
       },

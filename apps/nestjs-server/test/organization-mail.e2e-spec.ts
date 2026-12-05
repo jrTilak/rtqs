@@ -15,7 +15,10 @@ it.runIf(process.env.RUN_DB_TESTS === '1')(
     await app.init();
     try {
       const http = request(app.getHttpServer());
-      const appName = app.get(EnvService).get('APP_NAME');
+      const env = app.get(EnvService);
+      const appName = env.get('APP_NAME');
+      const clientOrigin = new URL(env.get('WEB_CLIENT_BASE_URL')).origin;
+      const callbackURL = new URL('/?signedIn=1', clientOrigin).href;
       const id = randomUUID();
       const owner = 'owner-' + id + '@example.test';
       const guest = 'guest-' + id + '@example.test';
@@ -31,7 +34,9 @@ it.runIf(process.env.RUN_DB_TESTS === '1')(
       }
       await http
         .post('/api/auth/sign-in/magic-link')
-        .send({ email: owner, callbackURL: '/' })
+        .set('Origin', clientOrigin)
+        .send({ email: owner, callbackURL })
+        .expect('Access-Control-Allow-Origin', clientOrigin)
         .expect(200);
       await vi.waitFor(
         async () => expect(await messages(owner)).toHaveLength(1),
@@ -42,10 +47,17 @@ it.runIf(process.env.RUN_DB_TESTS === '1')(
       const message = await fetch(
         new URL('/api/v1/message/' + login.ID, process.env.MAILPIT_URL),
       );
-      const { Text: body } = (await message.json()) as { Text: string };
+      const { Text: body, From: sender } = await message.json();
+      expect(sender).toMatchObject({
+        Name: env.get('MAIL_FROM_NAME'),
+        Address: env.get('MAIL_FROM'),
+      });
       expect(body).toContain(`sign in to ${appName}`);
       const link = new URL(body.match(/^https?:\/\/\S+/m)![0]);
-      const verified = await http.get(link.pathname + link.search).expect(302);
+      const verified = await http
+        .get(link.pathname + link.search)
+        .expect(302)
+        .expect('Location', callbackURL);
       const cookie = (verified.headers['set-cookie'] as unknown as string[])
         .map((value) => value.split(';')[0])
         .join('; ');
