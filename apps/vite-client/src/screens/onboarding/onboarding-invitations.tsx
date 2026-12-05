@@ -3,12 +3,13 @@ import { Alert, Button } from '@mantine/core'
 import { notifications } from '@mantine/notifications'
 import { useQuery } from '@tanstack/react-query'
 import { Link } from '@tanstack/react-router'
-import { IconCheck, IconInbox, IconMail } from '@tabler/icons-react'
+import { IconCheck, IconInbox } from '@tabler/icons-react'
 import { api } from '@/api'
 import { roleLabel } from '@/api/modules/organization/roles'
 import { AppDialog } from '@/components/ui/app-dialog'
 import { DialogActions } from '@/components/ui/dialog-actions'
 import { P } from '@/components/ui/p'
+import { InvitationConfirmationDialog } from '@/screens/invitations/invitation-confirmation-dialog'
 import { MemberRoleBadge } from '@/screens/members/member-role-badge'
 
 export function OnboardingInvitations() {
@@ -95,62 +96,25 @@ export function OnboardingInvitations() {
           <Button component={Link} to="/">Go to dashboard</Button>
         </footer>
       )}
-      {dialog && (
-        <AppDialog
-          key={dialog.step}
-          opened
-          onClose={close}
-          title={
-            dialog.step === 'joined'
-              ? 'Invitation accepted'
-              : dialog.step === 'accept'
-                ? 'Accept invitation?'
-                : 'Decline invitation?'
-          }
-          icon={dialog.step === 'joined' ? IconCheck : IconMail}
-        >
-          {dialog.step === 'joined' ? (
-            <>
-              <P>
-                You joined <strong>{dialog.invite.organizationName}</strong> with the{' '}
-                <strong>{roleLabel(dialog.invite.role ?? 'member')}</strong> role.
-                Your dashboard now opens in this organization.
-              </P>
-              <DialogActions busy={false} onCancel={close} cancelLabel="Stay here">
-                <Button component={Link} to="/">
-                  Go to dashboard
-                </Button>
-              </DialogActions>
-            </>
-          ) : (
-            <>
-              <P>
-                {dialog.step === 'accept' ? (
-                  <>
-                    You’ll join <strong>{dialog.invite.organizationName}</strong> with the{' '}
-                    <strong>{roleLabel(dialog.invite.role ?? 'member')}</strong> role.
-                    Accepting makes this your active organization.
-                  </>
-                ) : (
-                  <>
-                    Declining removes this invitation from your list. If you want to join{' '}
-                    <strong>{dialog.invite.organizationName}</strong> later, an owner or admin
-                    will need to send you a new invitation.
-                  </>
-                )}
-              </P>
-              <DialogActions busy={busy} onCancel={close} focusCancel>
-                <Button
-                  loading={busy}
-                  color={dialog.step === 'decline' ? 'red' : undefined}
-                  onClick={confirm}
-                >
-                  {dialog.step === 'accept' ? 'Accept invitation' : 'Decline invitation'}
-                </Button>
-              </DialogActions>
-            </>
-          )}
+      {dialog?.step === 'joined' ? (
+        <AppDialog opened onClose={close} title="Invitation accepted" icon={IconCheck}>
+          <P>
+            You joined <strong>{dialog.invite.organizationName}</strong> with the{' '}
+            <strong>{roleLabel(dialog.invite.role ?? 'member')}</strong> role.
+            Your dashboard now opens in this organization.
+          </P>
+          <DialogActions busy={false} onCancel={close} cancelLabel="Stay here">
+            <Button component={Link} to="/">Go to dashboard</Button>
+          </DialogActions>
         </AppDialog>
+      ) : dialog && (
+        <InvitationConfirmationDialog
+          action={dialog.step}
+          invite={dialog.invite}
+          busy={busy}
+          onClose={close}
+          onConfirm={confirm}
+        />
       )}
     </section>
   )

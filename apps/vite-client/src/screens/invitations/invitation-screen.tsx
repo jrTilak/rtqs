@@ -1,66 +1,33 @@
+import { Button } from '@mantine/core'
 import { useQuery } from '@tanstack/react-query'
+import { Link, useLocation, useParams } from '@tanstack/react-router'
 import { api } from '@/api'
-import { useState } from 'react'
-import { Alert, Button } from '@mantine/core'
-import { notifications } from '@mantine/notifications'
-import { Link, useNavigate, useParams } from '@tanstack/react-router'
-import { SignOutDialog } from '@/components/auth/sign-out-dialog'
-import { roleLabel } from '@/api/modules/organization/roles'
 import { AuthPanel } from '@/screens/auth/login/auth-panel'
+import { InvitationDetails } from './invitation-details'
 
 export function InvitationScreen() {
-  const { invitationId } = useParams({ from: '/_authenticated/invitation/org/$invitationId' })
-  const invite = useQuery(api.members.getInvitationQueryOptions(invitationId))
-  const accept = api.members.useAcceptInvitation()
-  const [confirming, setConfirming] = useState(false)
-  const navigate = useNavigate()
+  const { data: session, isPending } = useQuery(api.auth.getSessionQueryOptions())
+  const returnTo = useLocation({ select: (location) => location.href })
+
+  const { invitationId } = useParams({ from: '/invitation/org/$invitationId' })
+
+  if (session) return <InvitationDetails key={invitationId + ':' + session.user.id} invitationId={invitationId} />
+
   return (
-    <AuthPanel
-      title={invite.data ? `Join ${invite.data.organizationName}` : 'Organization invitation'}
-    >
-      {invite.isError ? (
+    <AuthPanel title="You’re invited to join an organization">
+      {!isPending && (
         <>
-          <Alert mt="md" color="red">
-            {invite.error.message}
-          </Alert>
-          {invite.error.cause === 'YOU_ARE_NOT_THE_RECIPIENT_OF_THE_INVITATION' && (
-            <>
-              <Button mt="md" variant="default" onClick={() => setConfirming(true)}>
-                Sign in with a different email
-              </Button>
-              <SignOutDialog
-                opened={confirming}
-                onClose={() => setConfirming(false)}
-              />
-            </>
-          )}
-        </>
-      ) : invite.data ? (
-        <>
-          <p className="my-5 text-gray-600">
-            {invite.data.inviterEmail} invited you to join as{' '}
-            {roleLabel(invite.data.role ?? 'member')}.
+          <p className="mt-4 mb-6 leading-relaxed text-gray-600">
+            Sign in with the email address that received this invitation to see more details.
           </p>
           <Button
-            loading={accept.isPending}
-            onClick={() =>
-              accept.mutate({ invitationId }, {
-                onSuccess: () => navigate({ to: '/members', replace: true }),
-                onError: (error) => notifications.show({ color: 'red', message: error.message }),
-              })
-            }
+            size="md"
+            renderRoot={(props) => <Link {...props} to="/auth/login" search={{ after: returnTo }} />}
           >
-            Accept invitation
+            Sign in
           </Button>
         </>
-      ) : (
-        <p className="mt-4" role="status">
-          Loading invitation…
-        </p>
       )}
-      <Link to="/" className="mt-5 block text-sm text-brand hover:underline">
-        Back to workspace
-      </Link>
     </AuthPanel>
   )
 }
