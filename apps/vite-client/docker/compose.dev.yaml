@@ -1,0 +1,18 @@
+name: rtqs-dev
+
+services:
+  client:
+    build:
+      context: ../../..
+      dockerfile: apps/vite-client/Dockerfile
+    init: true
+    ports:
+      - "127.0.0.1:5173:5173"
+    environment:
+      - VITE_SERVER_BASE_URL
+    volumes:
+      - ../src:/app/apps/vite-client/src
+      - ../public:/app/apps/vite-client/public:ro
+      - ../index.html:/app/apps/vite-client/index.html:ro
+      - ../vite.config.ts:/app/apps/vite-client/vite.config.ts:ro
+      - ../../../packages/better-auth-better-org/src:/app/packages/better-auth-better-org/src:ro

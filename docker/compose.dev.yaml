@@ -1,0 +1,5 @@
+name: rtqs-dev
+
+include:
+  - ../apps/nestjs-server/docker/compose.dev.yaml
+  - ../apps/vite-client/docker/compose.dev.yaml

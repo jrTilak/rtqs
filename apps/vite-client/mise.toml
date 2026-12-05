@@ -1,0 +1,19 @@
+[tasks.dev]
+description = "Start the Vite development server"
+run = "pnpm exec vite"
+
+[tasks.build]
+description = "Build the client and check its TypeScript types"
+run = "pnpm exec vite build && pnpm exec tsc -b"
+
+[tasks.lint]
+description = "Lint the client with Oxlint"
+run = "pnpm exec oxlint"
+
+[tasks.preview]
+description = "Serve the production build locally"
+run = "pnpm exec vite preview"
+
+[tasks."docker:dev"]
+description = "Start the client with hot reload on port 5173"
+run = "docker compose -f docker/compose.dev.yaml up --build client"
