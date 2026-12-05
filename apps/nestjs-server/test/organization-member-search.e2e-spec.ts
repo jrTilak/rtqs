@@ -29,7 +29,7 @@ async function createFixture(db: ReturnType<typeof createDatabase>) {
   );
   const guest = await test.saveUser(
     test.createUser({
-      name: 'Guest',
+      name: 'Zeta Guest',
       email: 'match-' + id + '@example.test',
     }),
   );
@@ -117,6 +117,38 @@ describe.runIf(process.env.RUN_DB_TESTS === '1')(
         members: [{ userId: owner.id }],
       });
       expect(await page(2)).toEqual({ total: 2, members: [] });
+    });
+
+    it('combines the directory role filter with a case-insensitive name or email search', async () => {
+      const { client, org, guest } = fixture;
+      const result = await client.organization.searchMembers({
+        query: {
+          organizationId: org.id,
+          role: 'member',
+          filterField: ['name', 'email'],
+          filterOperator: 'icontains',
+          filterValue: 'MATCH',
+          sortBy: 'createdAt',
+          sortDirection: 'desc',
+          page: 9,
+          limit: 10,
+        },
+      });
+      expect(result.data).toMatchObject({
+        total: 1,
+        members: [{ userId: guest.id }],
+      });
+    });
+
+    it('clamps stale directory pages after sorting names case-insensitively', async () => {
+      const { client, guest } = fixture;
+      const result = await client.organization.searchMembers({
+        query: { page: 20, limit: 1, sortBy: 'name', sortDirection: 'asc' },
+      });
+      expect(result.data).toMatchObject({
+        total: 2,
+        members: [{ userId: guest.id }],
+      });
     });
 
     it.each(['contains', 'starts_with', 'ends_with'] as const)(

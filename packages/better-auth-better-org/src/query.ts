@@ -19,6 +19,7 @@ const operator = z.enum([
   'in',
   'not_in',
   'contains',
+  'icontains',
   'starts_with',
   'ends_with',
 ]);
@@ -30,6 +31,8 @@ export const querySchema = z.object({
   organizationSlug: z.string().optional(),
   limit: paginationValue.optional(),
   offset: paginationValue.optional(),
+  page: paginationValue.pipe(z.number().positive()).optional(),
+  role: z.string().min(1).optional(),
   sortBy: field.optional(),
   sortDirection: z.enum(['asc', 'desc']).optional(),
   filterField: z.union([field, z.array(field).nonempty()]).optional(),

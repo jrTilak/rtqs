@@ -7,6 +7,7 @@ import {
   eq,
   gt,
   gte,
+  ilike,
   inArray,
   like,
   lt,
@@ -81,7 +82,11 @@ export class MemberSearch<Schema extends Record<string, unknown>> {
             message: 'You are not a member of this organization',
           });
 
-        const where = and(scope, this._memberFilter(query));
+        const where = and(
+          scope,
+          query.role ? eq(member.role, query.role) : undefined,
+          this._memberFilter(query),
+        );
         const join = eq(member.userId, user.id);
         const [{ total }] = await tx
           .select({ total: count() })
@@ -89,6 +94,18 @@ export class MemberSearch<Schema extends Record<string, unknown>> {
           .innerJoin(user, join)
           .where(where);
         const order = query.sortDirection === 'desc' ? desc : asc;
+        const limit = query.limit || 100;
+        const offset =
+          query.page === undefined
+            ? (query.offset ?? 0)
+            : (Math.min(query.page, Math.max(1, Math.ceil(total / limit))) -
+                1) *
+              limit;
+        const sortColumns = {
+          ...this.columns,
+          name: sql`lower(coalesce(nullif(${name}, ''), ${email}))`,
+          email: sql`lower(${email})`,
+        };
         const members = await tx
           .select({
             ...memberColumns,
@@ -102,9 +119,9 @@ export class MemberSearch<Schema extends Record<string, unknown>> {
           .from(member)
           .innerJoin(user, join)
           .where(where)
-          .orderBy(order(this.columns[query.sortBy ?? 'id']), asc(member.id))
-          .limit(query.limit || 100)
-          .offset(query.offset ?? 0);
+          .orderBy(order(sortColumns[query.sortBy ?? 'id']), asc(member.id))
+          .limit(limit)
+          .offset(offset);
         return { members, total };
       },
       { isolationLevel: 'repeatable read', accessMode: 'read only' },
@@ -150,13 +167,15 @@ export class MemberSearch<Schema extends Record<string, unknown>> {
           });
         if (
           filterOperator === 'contains' ||
+          filterOperator === 'icontains' ||
           filterOperator === 'starts_with' ||
           filterOperator === 'ends_with'
         ) {
           const prefix = filterOperator === 'starts_with' ? '' : '%';
           const suffix = filterOperator === 'ends_with' ? '' : '%';
           const literal = String(filterValue).replace(/[\\%_]/g, '\\$&');
-          return like(sql`${column}::text`, prefix + literal + suffix);
+          const match = filterOperator === 'icontains' ? ilike : like;
+          return match(sql`${column}::text`, prefix + literal + suffix);
         }
         return { eq, ne, gt, gte, lt, lte }[filterOperator](
           column,

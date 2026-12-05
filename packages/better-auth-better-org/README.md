@@ -47,7 +47,7 @@ const { data, error } = await authClient.organization.searchMembers({
 });
 ```
 
-The example returns organization members whose name or email contains `alex`. Text searches are case-sensitive and match punctuation literally, including `%` and `_`. Each result includes its membership fields and the user’s ID, name, email, and image. The result’s `total` counts all matches before pagination.
+The example returns organization members whose name or email contains `alex`. The `contains` operator is case-sensitive. Use `icontains` for case-insensitive directory searches. Both match punctuation, including `%` and `_`. Each result includes its membership fields and the user’s ID, name, email, and image. The result’s `total` counts all matches before pagination.
 
 ## Search API
 
@@ -56,9 +56,11 @@ The example returns organization members whose name or email contains `alex`. Te
 | Option | Accepted values |
 | --- | --- |
 | `filterField` | One field or an array of fields. Use `id`, `organizationId`, `userId`, `role`, `createdAt`, `name`, or `email`. Any selected field may match. |
-| `filterOperator` | `eq` (default), `ne`, `lt`, `lte`, `gt`, `gte`, `in`, `not_in`, `contains`, `starts_with`, or `ends_with`. |
+| `filterOperator` | `eq` (default), `ne`, `lt`, `lte`, `gt`, `gte`, `in`, `not_in`, `contains`, `icontains`, `starts_with`, or `ends_with`. |
 | `filterValue` | A shared comparison value. Use `in` or `not_in` for a list of values. |
-| `sortBy`, `sortDirection` | Any searchable field, with `asc` or `desc`. Defaults to membership ID ascending. |
+| `role` | An exact membership role, applied together with the field filter. |
+| `page` | One-based page number. Takes precedence over `offset` and clamps to the last available page. |
+| `sortBy`, `sortDirection` | Any searchable field, with `asc` or `desc`. Name and email sort case-insensitively. An empty name sorts by email. Defaults to membership ID ascending. |
 | `limit`, `offset` | Page size and number of matches to skip. Defaults to 100 and 0. |
 
 With raw HTTP, repeat the query parameter for each field, as in `filterField=name&filterField=email`. From server code, call `auth.api.searchMembers({ headers, query })` with the request’s session headers.
