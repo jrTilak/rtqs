@@ -2,6 +2,7 @@ import { Test, TestingModule } from '@nestjs/testing';
 import { INestApplication } from '@nestjs/common';
 import request from 'supertest';
 import { App } from 'supertest/types.js';
+import { QueueFactory } from '@/modules/queue/queue.factory.js';
 import { AppModule } from '@/app.module.js';
 
 describe('AppModule (e2e)', () => {
@@ -10,7 +11,10 @@ describe('AppModule (e2e)', () => {
   beforeEach(async () => {
     const moduleFixture: TestingModule = await Test.createTestingModule({
       imports: [AppModule],
-    }).compile();
+    })
+      .overrideProvider(QueueFactory)
+      .useValue({ create: async () => ({ process: vi.fn() }) })
+      .compile();
 
     app = moduleFixture.createNestApplication({ bodyParser: false });
     await app.init();

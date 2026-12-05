@@ -1,3 +1,4 @@
+import { MailQueueName } from '@/modules/mail/const.js';
 import { APIError, createAuthMiddleware } from 'better-auth/api';
 import { eq } from 'drizzle-orm';
 import { z } from 'zod';
@@ -18,7 +19,7 @@ export function invitationMailHooks(
   mail: MailService,
 ) {
   return {
-    // Better Auth catches sendInvitationEmail failures. Await delivery here so the
+    // Better Auth catches sendInvitationEmail failures. Await enqueueing here so the
     // client can show an error for either a new invitation or a resend.
     after: createAuthMiddleware(async (ctx) => {
       if (ctx.path !== '/organization/invite-member') return;
@@ -36,15 +37,18 @@ export function invitationMailHooks(
         env.get('CLIENT_BASE_URL') ?? env.get('SERVER_BASE_URL'),
       );
       try {
-        await mail.send({
-          to: email,
-          subject: 'Invitation to ' + org.name,
-          text: `You've been invited to join ${org.name}. Open your invitation:\n\n${url}`,
-        });
+        await mail.send(
+          {
+            to: email,
+            subject: 'Invitation to ' + org.name,
+            text: `You've been invited to join ${org.name}. Open your invitation:\n\n${url}`,
+          },
+          { queue: MailQueueName.Regular },
+        );
       } catch {
         throw new APIError('BAD_GATEWAY', {
           message:
-            'Couldn’t deliver the invitation. Try resending it from pending invitations.',
+            'Couldn’t queue the invitation. Try resending it from pending invitations.',
         });
       }
     }),

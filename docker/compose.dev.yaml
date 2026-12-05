@@ -39,6 +39,8 @@ services:
       SMTP_URL: ${SMTP_URL:-smtp://mailpit:1025}
       MAIL_FROM_NAME: ${MAIL_FROM_NAME:-RTQS}
       MAIL_FROM: ${MAIL_FROM:-auth@rtqs.test}
+      MAIL_REGULAR_QUEUE_INTERVAL_SECONDS:
+      MAIL_HIGH_PRIORITY_QUEUE_INTERVAL_SECONDS:
       CLIENT_BASE_URL: http://localhost:5173
       SERVER_BASE_URL: http://localhost:3000
       DATABASE_URL: postgresql://rtqs:rtqs_dev@postgres:5432/rtqs

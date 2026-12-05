@@ -31,6 +31,10 @@ it.runIf(process.env.RUN_DB_TESTS === '1')(
         .post('/api/auth/sign-in/magic-link')
         .send({ email: owner, callbackURL: '/' })
         .expect(200);
+      await vi.waitFor(
+        async () => expect(await messages(owner)).toHaveLength(1),
+        { timeout: 10000 },
+      );
       const [login] = await messages(owner);
       expect(login.Subject).toBe('Your RTQS sign-in link');
       const message = await fetch(
@@ -60,12 +64,17 @@ it.runIf(process.env.RUN_DB_TESTS === '1')(
           })
           .expect(200);
       }
-      expect((await messages(guest)).map((mail) => mail.Subject)).toEqual([
-        'Invitation to Quiz',
-        'Invitation to Quiz',
-      ]);
+      await vi.waitFor(
+        async () =>
+          expect((await messages(guest)).map((mail) => mail.Subject)).toEqual([
+            'Invitation to Quiz',
+            'Invitation to Quiz',
+          ]),
+        { timeout: 10000 },
+      );
     } finally {
       await app.close();
     }
   },
+  30000,
 );

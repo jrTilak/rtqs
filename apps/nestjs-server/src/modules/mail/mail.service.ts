@@ -1,28 +1,65 @@
-import { Inject, Injectable } from "@nestjs/common";
-import nodemailer, { type SendMailOptions, type Transporter } from "nodemailer";
-import { EnvService } from "@/modules/env/env.service.js";
-
-export type MailMessage = Required<
-  Pick<SendMailOptions, "subject" | "text" | "to">
->;
+import { Inject, Injectable, type OnModuleInit } from '@nestjs/common';
+import nodemailer, { type Transporter } from 'nodemailer';
+import { EnvService } from '@/modules/env/env.service.js';
+import {
+  QueueFactory,
+  type QueueHandle,
+} from '@/modules/queue/queue.factory.js';
+import { MailQueueName } from './const.js';
+import { mailJobSchema, type MailJobDto } from './dto/mail-job.dto.js';
 
 @Injectable()
-export class MailService {
+export class MailService implements OnModuleInit {
   private readonly transport: Transporter;
+  private readonly queues = new Map<
+    MailQueueName,
+    QueueHandle<typeof mailJobSchema>
+  >();
 
-  constructor(@Inject(EnvService) env: EnvService) {
-    this.transport = nodemailer.createTransport(env.get("SMTP_URL"), {
-      from: { name: env.get("MAIL_FROM_NAME"), address: env.get("MAIL_FROM") },
+  constructor(
+    @Inject(EnvService) private readonly env: EnvService,
+    @Inject(QueueFactory) private readonly factory: QueueFactory,
+  ) {
+    this.transport = nodemailer.createTransport(env.get('SMTP_URL'), {
+      from: { name: env.get('MAIL_FROM_NAME'), address: env.get('MAIL_FROM') },
     });
   }
 
+  async onModuleInit() {
+    const intervals = {
+      [MailQueueName.Regular]: this.env.get(
+        'MAIL_REGULAR_QUEUE_INTERVAL_SECONDS',
+      ),
+      [MailQueueName.HighPriority]: this.env.get(
+        'MAIL_HIGH_PRIORITY_QUEUE_INTERVAL_SECONDS',
+      ),
+    } satisfies Record<MailQueueName, number>;
+    for (const name of Object.values(MailQueueName)) {
+      const queue = await this.factory.create(name, mailJobSchema, {
+        retryLimit: 0,
+      });
+      await queue.process(
+        async (message) => {
+          await this.transport.sendMail(message);
+        },
+        { pollingIntervalSeconds: intervals[name] },
+      );
+      this.queues.set(name, queue);
+    }
+  }
+
   /**
-   * Submits a message to the SMTP relay for one or more recipients.
-   * @returns A promise that resolves to `true` when the relay accepts at least one recipient.
-   * @throws If Nodemailer fails to submit the message.
+   * Enqueues a message for SMTP delivery by the selected queue's worker.
+   * @returns True once PostgreSQL stores the job.
+   * @throws If the queue is unavailable or the message cannot be enqueued.
    */
-  async send({ to, subject, text }: MailMessage): Promise<true> {
-    await this.transport.sendMail({ to: to, subject, text });
+  async send(
+    message: MailJobDto,
+    options: { queue: MailQueueName },
+  ): Promise<true> {
+    const queue = this.queues.get(options.queue);
+    if (!queue) throw new Error('Mail queue is unavailable.');
+    await queue.add(message);
     return true;
   }
 }

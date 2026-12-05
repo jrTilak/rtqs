@@ -1,3 +1,4 @@
+import { MailQueueName } from '@/modules/mail/const.js';
 import { Logger, Module } from '@nestjs/common';
 import { getDrizzleToken } from '@nestjs/drizzle';
 import { drizzleAdapter } from '@better-auth/drizzle-adapter';
@@ -45,11 +46,14 @@ const authLogger = new Logger('BetterAuth');
               storeToken: 'hashed',
               sendMagicLink: async ({ email, url }) => {
                 try {
-                  await mail.send({
-                    to: email,
-                    subject: 'Your RTQS sign-in link',
-                    text: `Sign in to RTQS using this link:\n\n${url}`,
-                  });
+                  await mail.send(
+                    {
+                      to: email,
+                      subject: 'Your RTQS sign-in link',
+                      text: `Sign in to RTQS using this link:\n\n${url}`,
+                    },
+                    { queue: MailQueueName.HighPriority },
+                  );
                 } catch {
                   throw new APIError('BAD_GATEWAY', {
                     message:
