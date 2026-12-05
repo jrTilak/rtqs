@@ -1,4 +1,3 @@
-# Start from apps/nestjs-server with mise run docker:dev
 name: rtqs-dev
 
 services:
@@ -24,7 +23,7 @@ services:
 
   server:
     build:
-      context: ..
+      context: ../../..
       dockerfile: apps/nestjs-server/Dockerfile
       target: build
     depends_on:
@@ -35,13 +34,14 @@ services:
     init: true
     environment:
       NODE_ENV: development
+      APP_NAME:
       PORT: "3000"
       SMTP_URL: ${SMTP_URL:-smtp://mailpit:1025}
-      MAIL_FROM_NAME: ${MAIL_FROM_NAME:-RTQS}
+      MAIL_FROM_NAME: ${MAIL_FROM_NAME:-${APP_NAME:-RTQS}}
       MAIL_FROM: ${MAIL_FROM:-auth@rtqs.test}
       MAIL_REGULAR_QUEUE_INTERVAL_SECONDS:
       MAIL_HIGH_PRIORITY_QUEUE_INTERVAL_SECONDS:
-      CLIENT_BASE_URL: http://localhost:5173
+      WEB_CLIENT_BASE_URL: http://localhost:5173
       SERVER_BASE_URL: http://localhost:3000
       DATABASE_URL: postgresql://rtqs:rtqs_dev@postgres:5432/rtqs
       BETTER_AUTH_TRUSTED_ORIGINS: http://localhost:5173
@@ -49,7 +49,7 @@ services:
     ports:
       - "127.0.0.1:3000:3000"
     volumes:
-      - ../apps/nestjs-server/src:/app/apps/nestjs-server/src:ro
+      - ../src:/app/apps/nestjs-server/src:ro
     command: ["sh", "-ec", "pnpm exec drizzle-kit migrate --config=src/modules/db/drizzle.config.ts && exec pnpm exec nest start --watch"]
 
 volumes:

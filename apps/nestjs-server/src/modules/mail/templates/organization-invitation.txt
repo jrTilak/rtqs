@@ -1,0 +1,11 @@
+Invitation to join {{organizationName}} on {{appName}}
+---
+Hello,
+
+You’ve been invited to join {{organizationName}} on {{appName}}. Open the link below to review your invitation. If you’re asked to sign in, use the email address where you received this message.
+
+{{url}}
+
+If you weren’t expecting this invitation, you can leave it unanswered.
+
+The {{appName}} team

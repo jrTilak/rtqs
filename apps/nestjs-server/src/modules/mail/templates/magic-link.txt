@@ -1,0 +1,11 @@
+Your {{appName}} sign-in link
+---
+Hello,
+
+We received a request to sign in to {{appName}} with this email address. Open the link below to sign in.
+
+{{url}}
+
+If you didn’t request this link, you can ignore this email.
+
+The {{appName}} team

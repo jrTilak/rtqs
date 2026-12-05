@@ -1,6 +1,6 @@
 [tasks."docker:dev"]
 description = "Build and run the NestJS API, PostgreSQL, and Mailpit for local development"
-run = "docker compose -f ../../docker/compose.dev.yaml up --build"
+run = "docker compose -f docker/compose.dev.yaml up --build"
 
 [tasks."build"]
 description = "Compile the NestJS server"

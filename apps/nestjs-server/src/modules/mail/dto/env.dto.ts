@@ -18,7 +18,7 @@ export const mailEnvSchema = z.object({
     required: true,
   }),
   MAIL_FROM: z.email().meta({
-    description: 'Sender email address for outgoing RTQS messages.',
+    description: 'Sender email address for outgoing messages.',
     example: 'auth@rtqs.test',
     required: true,
   }),
