@@ -2,7 +2,11 @@
   "name": "@jrtilak/rtqs",
   "version": "0.0.0",
   "keywords": [],
-  "author": "",
+  "author": {
+    "name": "jrTilak",
+    "email": "contact@jrtilak.dev",
+    "url": "https://github.com/jrTilak"
+  },
   "license": "ISC",
   "type": "module"
 }

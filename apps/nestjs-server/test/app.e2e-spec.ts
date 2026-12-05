@@ -31,9 +31,9 @@ describe('AppModule (e2e)', () => {
       .expect(401);
   });
 
-  it('requires a session to read the member directory', () => {
+  it('requires a session to search organization members through Better Auth', () => {
     return request(app.getHttpServer())
-      .get('/api/organizations/example/members')
+      .get('/api/auth/organization/search-members')
       .expect(401);
   });
 
