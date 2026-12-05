@@ -1,3 +1,3 @@
-# RTQS Server · v0.0.1
+# RTQS Server
 
-The NestJS API for RTQS handles sign-in, organization membership, and email invitations for quiz organizers and participants.
+The NestJS API for RTQS
