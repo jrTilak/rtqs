@@ -51,6 +51,7 @@ services:
       - "127.0.0.1:3000:3000"
     volumes:
       - ../src:/app/apps/nestjs-server/src:ro
+      - ../../../packages/better-auth-better-org/src:/app/packages/better-auth-better-org/src:ro
     command: ["sh", "-ec", "pnpm exec drizzle-kit migrate --config=src/modules/db/drizzle.config.ts && exec pnpm exec nest start --watch"]
 
 volumes:

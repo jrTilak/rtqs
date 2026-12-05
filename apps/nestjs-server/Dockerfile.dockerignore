@@ -9,3 +9,8 @@
 !apps/nestjs-server/tsconfig*.json
 !apps/nestjs-server/src/
 !apps/nestjs-server/src/**
+!packages/
+!packages/better-auth-better-org/
+!packages/better-auth-better-org/package.json
+!packages/better-auth-better-org/src/
+!packages/better-auth-better-org/src/**

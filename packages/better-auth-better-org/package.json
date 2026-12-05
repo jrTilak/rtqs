@@ -1,0 +1,28 @@
+{
+  "name": "@jrtilak/better-auth-better-org",
+  "version": "0.0.1",
+  "private": true,
+  "description": "Better Auth organization member search for PostgreSQL, with a typed browser client.",
+  "type": "module",
+  "exports": {
+    "./client": "./src/client.ts",
+    "./server": "./src/server.ts"
+  },
+  "imports": {
+    "#*": "./src/*.ts"
+  },
+  "scripts": {
+    "test": "node --test test/*.test.mjs",
+    "typecheck": "tsc -p tsconfig.json"
+  },
+  "peerDependencies": {
+    "better-auth": "^1.7.29",
+    "drizzle-orm": "^0.45.4"
+  },
+  "dependencies": {
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "typescript": "^6.0.2"
+  }
+}

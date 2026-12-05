@@ -37,6 +37,12 @@ describe('AppModule (e2e)', () => {
       .expect(401);
   });
 
+  it('requires a session to search organization members through Better Auth', () => {
+    return request(app.getHttpServer())
+      .get('/api/auth/organization/search-members')
+      .expect(401);
+  });
+
   it('disables social sign-in', () =>
     request(app.getHttpServer())
       .post('/api/auth/sign-in/social')
