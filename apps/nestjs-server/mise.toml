@@ -1,0 +1,63 @@
+[tasks."docker:dev"]
+description = "Build and run the NestJS API, PostgreSQL, and Mailpit for local development"
+run = "docker compose -f ../../docker/compose.dev.yaml up --build"
+
+[tasks."build"]
+description = "Compile the NestJS server"
+run = "pnpm exec nest build"
+
+[tasks."env:example"]
+description = "Generate .env.example from the environment schema"
+run = "pnpm exec tsx src/scripts/generate-env-example.ts"
+
+[tasks."db:generate"]
+description = "Generate SQL migrations from the Drizzle schema"
+run = "pnpm exec drizzle-kit generate --config=src/modules/db/drizzle.config.ts"
+
+[tasks."db:migrate"]
+description = "Apply pending migrations to PostgreSQL"
+run = "pnpm exec drizzle-kit migrate --config=src/modules/db/drizzle.config.ts"
+
+[tasks."format"]
+description = "Format server source and tests with Oxfmt"
+run = "pnpm exec oxfmt --write \"src/**/*.ts\" \"test/**/*.ts\""
+
+[tasks."start"]
+description = "Compile and start the server"
+run = "pnpm exec nest start"
+
+[tasks."start:dev"]
+description = "Start the server and reload on changes"
+run = "pnpm exec nest start --watch"
+
+[tasks."start:debug"]
+description = "Start the server in watch mode with the Node inspector"
+run = "pnpm exec nest start --debug --watch"
+
+[tasks."start:prod"]
+description = "Run the compiled server"
+run = "node dist/main.js"
+
+[tasks."lint"]
+description = "Run type-aware Oxlint checks on source and tests"
+run = "pnpm exec oxlint --type-aware src/ test/"
+
+[tasks."test"]
+description = "Run unit tests once"
+run = "pnpm exec vitest run"
+
+[tasks."test:watch"]
+description = "Run unit tests in watch mode"
+run = "pnpm exec vitest"
+
+[tasks."test:cov"]
+description = "Run unit tests with coverage"
+run = "pnpm exec vitest run --coverage"
+
+[tasks."test:debug"]
+description = "Debug tests with the Node inspector and file parallelism disabled"
+run = "pnpm exec vitest --inspect-brk --no-file-parallelism"
+
+[tasks."test:e2e"]
+description = "Run the end-to-end test suite"
+run = "pnpm exec vitest run --config ./vitest.config.e2e.ts"

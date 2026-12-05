@@ -1,0 +1,11 @@
+**
+!package.json
+!pnpm-lock.yaml
+!pnpm-workspace.yaml
+!apps/
+!apps/nestjs-server/
+!apps/nestjs-server/package.json
+!apps/nestjs-server/nest-cli.json
+!apps/nestjs-server/tsconfig*.json
+!apps/nestjs-server/src/
+!apps/nestjs-server/src/**

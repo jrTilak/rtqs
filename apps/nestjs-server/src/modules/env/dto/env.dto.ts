@@ -1,0 +1,24 @@
+import { z } from 'zod';
+import { authEnvSchema } from '@/modules/auth/dto/env.dto.js';
+import { dbEnvSchema } from '@/modules/db/dto/env.dto.js';
+
+export const appEnvSchema = dbEnvSchema.extend({
+  ...authEnvSchema.shape,
+  SERVER_BASE_URL: z.url({ protocol: /^https?$/ }).meta({
+    description: 'Public base URL of the NestJS server.',
+    example: 'http://localhost:3000',
+    required: true,
+  }),
+  PORT: z
+    .string()
+    .regex(/^\d+$/, 'Expected a numeric port')
+    .pipe(z.coerce.number<string>().int().min(0).max(65535))
+    .default(3000)
+    .meta({
+      description: 'Port the HTTP server listens on.',
+      example: '8080',
+      required: false,
+    }),
+});
+
+export type AppEnvDto = z.infer<typeof appEnvSchema>;
