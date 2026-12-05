@@ -3,7 +3,6 @@ import { Button } from '@mantine/core'
 import { notifications } from '@mantine/notifications'
 import { IconMailForward, IconMailOff } from '@tabler/icons-react'
 import { useCancelInvitation, useInviteMember } from '@/api/modules/members/hooks'
-import { MailConnectionNotice } from './mail-connection-notice'
 import { AppDialog } from '@/components/ui/app-dialog'
 import { DialogActions } from '@/components/ui/dialog-actions'
 
@@ -36,7 +35,10 @@ export function InvitationActions({ organizationId, invitation }: Props) {
             onClick={() =>
               resend.mutate(
                 { email: invitation.email, role, resend: true },
-                { onError, onSuccess: () => notifications.show({ message: 'Invitation resent.' }) },
+                {
+                  onError,
+                  onSuccess: () => notifications.show({ message: 'Invitation resent.' }),
+                },
               )
             }
           >
@@ -55,10 +57,6 @@ export function InvitationActions({ organizationId, invitation }: Props) {
           Cancel
         </Button>
       </div>
-      {(resend.error?.cause === 'GMAIL_CONNECTION_REQUIRED' ||
-        resend.error?.cause === 'GMAIL_DELIVERY_FAILED') && (
-        <MailConnectionNotice deliveryFailed={resend.error.cause === 'GMAIL_DELIVERY_FAILED'} />
-      )}
       <AppDialog opened={confirming} onClose={close} title="Cancel invitation?" icon={IconMailOff}>
         <p className="text-sm text-gray-700">
           The invitation link for <strong className="wrap-anywhere">{invitation.email}</strong> will

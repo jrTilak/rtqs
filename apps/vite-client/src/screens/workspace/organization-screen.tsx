@@ -1,4 +1,4 @@
-import { IconAdjustmentsHorizontal, IconAlertTriangle, IconPlug } from '@tabler/icons-react'
+import { IconAdjustmentsHorizontal, IconAlertTriangle } from '@tabler/icons-react'
 import { Tabs } from '@mantine/core'
 import { useNavigate, useSearch } from '@tanstack/react-router'
 import { useSession } from '@/api/modules/auth/hooks'
@@ -6,23 +6,21 @@ import { useMemberRole } from '@/api/modules/members/hooks'
 import { useOrganizations } from '@/api/modules/organization/hooks'
 import { OrganizationDetailsForm } from './organization-details-form'
 import { OrganizationDangerZone } from './organization-danger-zone'
-import { OrganizationConnections } from './organization-connections'
 
 export function OrganizationScreen() {
   const session = useSession()
   const organizations = useOrganizations()
   const navigate = useNavigate({ from: '/organization' })
-  const { tab, gmail } = useSearch({ from: '/_authenticated/_organization/organization' })
+  const { tab } = useSearch({ from: '/_authenticated/_organization/organization' })
   const active = organizations.data?.find((org) => org.id === session.data?.activeOrganizationId)
   const role = useMemberRole(active?.id ?? '')
   if (!active) return null
   const owner = !role.isError && role.data === 'owner'
-  const canViewConnections = owner || (!role.isError && role.data === 'admin')
   return (
     <div className="mx-auto w-full max-w-[54rem] px-4 py-6 sm:px-8 sm:py-10 lg:py-12">
       <Tabs
         key={active.id}
-        value={tab === 'connections' && canViewConnections ? 'connections' : owner ? tab : 'info'}
+        value={owner ? tab : 'info'}
         keepMounted={false}
         className="overflow-hidden rounded-sm border border-gray-200 bg-white shadow-xs"
         classNames={{
@@ -31,11 +29,7 @@ export function OrganizationScreen() {
           tab: 'mb-0 rounded-none border-b-2 border-transparent px-0.5 py-4 text-sm font-semibold text-gray-600 hover:bg-transparent hover:text-ink data-[active]:border-brand data-[active]:text-brand',
         }}
         onChange={(value) => {
-          if (
-            value === 'info' ||
-            (value === 'connections' && canViewConnections) ||
-            (value === 'danger' && owner)
-          ) {
+          if (value === 'info' || (value === 'danger' && owner)) {
             void navigate({ search: { tab: value }, resetScroll: false })
           }
         }}
@@ -44,11 +38,6 @@ export function OrganizationScreen() {
           <Tabs.Tab value="info" leftSection={<IconAdjustmentsHorizontal size={17} aria-hidden />}>
             Info
           </Tabs.Tab>
-          {canViewConnections && (
-            <Tabs.Tab value="connections" leftSection={<IconPlug size={17} aria-hidden />}>
-              Connections
-            </Tabs.Tab>
-          )}
           {owner && (
             <Tabs.Tab
               value="danger"
@@ -62,15 +51,6 @@ export function OrganizationScreen() {
         <Tabs.Panel value="info">
           <OrganizationDetailsForm organization={active} />
         </Tabs.Panel>
-        {canViewConnections && (
-          <Tabs.Panel value="connections">
-            <OrganizationConnections
-              id={active.id}
-              owner={owner}
-              callbackFailed={gmail === 'failed'}
-            />
-          </Tabs.Panel>
-        )}
         {owner && (
           <Tabs.Panel value="danger">
             <OrganizationDangerZone organization={active} />

@@ -66,7 +66,6 @@ export function useDeleteOrganization() {
       )
       client.removeQueries({ queryKey: queryKeys.members.organization(id) })
       client.removeQueries({ queryKey: queryKeys.organization.canUpdate(id) })
-      client.removeQueries({ queryKey: queryKeys.connections.gmail(id) })
       await router.navigate({ to: '/', replace: true })
       await Promise.all([
         client.invalidateQueries({ queryKey: listKey }),

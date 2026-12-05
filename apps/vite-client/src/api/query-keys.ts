@@ -2,10 +2,8 @@ import type { DirectoryQuery } from '@/api/modules/members/lib'
 
 export const queryKeys = {
   auth: {
-    googleConnection: () => ['auth', 'google-connection'] as const,
     session: () => ['auth', 'session'] as const,
   },
-  connections: { gmail: (id: string) => ['connections', id, 'gmail'] as const },
   members: {
     organization: (id: string) => ['members', id] as const,
     pages: (id: string) => [...queryKeys.members.organization(id), 'pages'] as const,

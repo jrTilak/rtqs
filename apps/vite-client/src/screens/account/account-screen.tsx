@@ -1,13 +1,11 @@
-import { Link, useSearch } from '@tanstack/react-router'
+import { Link } from '@tanstack/react-router'
 import { IconArrowLeft } from '@tabler/icons-react'
 import { Button } from '@mantine/core'
 import { useSession } from '@/api/modules/auth/hooks'
-import { GoogleConnection } from './google-connection'
 import { AccountNameForm } from './account-name-form'
 
 export function AccountScreen() {
   const session = useSession()
-  const { error } = useSearch({ from: '/_authenticated/account' })
   const profile = session.data?.profile
   return (
     <main className="mx-auto max-w-3xl px-5 py-8 text-ink sm:px-8">
@@ -54,14 +52,6 @@ export function AccountScreen() {
         <p role="status" className="mt-6">
           Loading your profile…
         </p>
-      )}
-      {profile && (
-        <section aria-labelledby="connected-accounts" className="mt-6 max-w-lg">
-          <h2 id="connected-accounts" className="mb-3 text-lg font-semibold">
-            Connected accounts
-          </h2>
-          <GoogleConnection callbackError={error} />
-        </section>
       )}
     </main>
   )

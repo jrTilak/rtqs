@@ -1,9 +1,10 @@
 import { notifications } from '@mantine/notifications'
-import { Button, Divider, TextInput } from '@mantine/core'
+import { Button, TextInput } from '@mantine/core'
 import { IconArrowRight } from '@tabler/icons-react'
 import { useForm } from '@tanstack/react-form'
-import { useSendMagicLink, useSignInWithGoogle } from '@/api/modules/auth/hooks'
+import { useSendMagicLink } from '@/api/modules/auth/hooks'
 import { Form } from '@/components/ui/form'
+import { P } from '@/components/ui/p'
 import { loginSchema } from './schema'
 
 type LoginFormProps = {
@@ -16,7 +17,6 @@ type LoginFormProps = {
 const errorToastId = 'magic-link-request-error'
 
 export function LoginForm({ invitation, initialEmail, onRetry, onSubmit }: LoginFormProps) {
-  const google = useSignInWithGoogle()
   const mutation = useSendMagicLink()
   const form = useForm({
     defaultValues: { email: initialEmail },
@@ -38,25 +38,7 @@ export function LoginForm({ invitation, initialEmail, onRetry, onSubmit }: Login
 
   return (
     <>
-      <Button
-        type="button"
-        variant="default"
-        size="md"
-        fullWidth
-        mt="lg"
-        leftSection={<img src="/google.svg" width={18} height={18} alt="" />}
-        loading={google.isPending}
-        disabled={mutation.isPending}
-        onClick={async () => {
-          await onRetry?.()
-          google.mutate(invitation, {
-            onError: (error) => notifications.show({ color: 'red', message: error.message }),
-          })
-        }}
-      >
-        Continue with Google
-      </Button>
-      <Divider label="or" my="md" />
+      <P className="mt-3.5 mb-7">Enter your email to get a one-time sign-in link.</P>
       <Form form={form} className="grid gap-4.5">
         <form.Field name="email">
           {(field) => (
@@ -81,7 +63,6 @@ export function LoginForm({ invitation, initialEmail, onRetry, onSubmit }: Login
           fullWidth
           size="md"
           loading={mutation.isPending}
-          disabled={google.isPending}
           rightSection={<IconArrowRight size={18} aria-hidden="true" />}
         >
           Send magic link
