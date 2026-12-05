@@ -3,7 +3,7 @@ import { Test } from '@nestjs/testing';
 import request from 'supertest';
 import { AppModule } from '@/app.module.js';
 
-// Requires a migrated test database and a Mailpit inbox at MAILPIT_URL.
+// Requires a migrated test database and Mailpit with SMTP_URL for delivery and MAILPIT_URL for inbox assertions.
 it.runIf(process.env.RUN_DB_TESTS === '1')(
   'delivers magic links, invitations, and resends through the configured mailbox',
   async () => {

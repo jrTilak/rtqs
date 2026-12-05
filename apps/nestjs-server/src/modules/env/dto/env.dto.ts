@@ -1,9 +1,11 @@
+import { mailEnvSchema } from '@/modules/mail/dto/env.dto.js';
 import { z } from 'zod';
 import { authEnvSchema } from '@/modules/auth/dto/env.dto.js';
 import { dbEnvSchema } from '@/modules/db/dto/env.dto.js';
 
 export const appEnvSchema = dbEnvSchema.extend({
   ...authEnvSchema.shape,
+  ...mailEnvSchema.shape,
   SERVER_BASE_URL: z.url({ protocol: /^https?$/ }).meta({
     description: 'Public base URL of the NestJS server.',
     example: 'http://localhost:3000',

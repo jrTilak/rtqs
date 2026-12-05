@@ -4,7 +4,7 @@ import { z } from 'zod';
 import type { Database } from '@/modules/db/db.module.js';
 import { organization } from '@/modules/db/schema/index.js';
 import type { EnvService } from '@/modules/env/env.service.js';
-import { sendAuthEmail } from './send-auth-email.js';
+import type { MailService } from '@/modules/mail/mail.service.js';
 
 const invitation = z.object({
   id: z.string(),
@@ -12,7 +12,11 @@ const invitation = z.object({
   organizationId: z.string(),
 });
 
-export function invitationMailHooks(db: Database, env: EnvService) {
+export function invitationMailHooks(
+  db: Database,
+  env: EnvService,
+  mail: MailService,
+) {
   return {
     // Better Auth catches sendInvitationEmail failures. Await delivery here so the
     // client can show an error for either a new invitation or a resend.
@@ -32,12 +36,11 @@ export function invitationMailHooks(db: Database, env: EnvService) {
         env.get('CLIENT_BASE_URL') ?? env.get('SERVER_BASE_URL'),
       );
       try {
-        await sendAuthEmail(
-          env.get('MAILPIT_URL'),
-          email,
-          'Invitation to ' + org.name,
-          `You've been invited to join ${org.name}. Open your invitation:\n\n${url}`,
-        );
+        await mail.send({
+          to: email,
+          subject: 'Invitation to ' + org.name,
+          text: `You've been invited to join ${org.name}. Open your invitation:\n\n${url}`,
+        });
       } catch {
         throw new APIError('BAD_GATEWAY', {
           message:

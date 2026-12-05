@@ -20,6 +20,7 @@ services:
     image: axllent/mailpit:v1.34.1
     ports:
       - "127.0.0.1:8025:8025"
+      - "127.0.0.1:1025:1025"
 
   server:
     build:
@@ -35,7 +36,9 @@ services:
     environment:
       NODE_ENV: development
       PORT: "3000"
-      MAILPIT_URL: http://mailpit:8025
+      SMTP_URL: ${SMTP_URL:-smtp://mailpit:1025}
+      MAIL_FROM_NAME: ${MAIL_FROM_NAME:-RTQS}
+      MAIL_FROM: ${MAIL_FROM:-auth@rtqs.test}
       CLIENT_BASE_URL: http://localhost:5173
       SERVER_BASE_URL: http://localhost:3000
       DATABASE_URL: postgresql://rtqs:rtqs_dev@postgres:5432/rtqs
