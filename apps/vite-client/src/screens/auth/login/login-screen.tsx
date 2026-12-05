@@ -1,7 +1,10 @@
+import { useEffect } from 'react'
+import { loginDestination } from '@/lib/login-destination'
+import { router } from '@/router'
 import { useQuery } from '@tanstack/react-query'
 import { api } from '@/api'
 import { Alert } from '@mantine/core'
-import { Navigate, useLocation, useNavigate, useSearch } from '@tanstack/react-router'
+import { useLocation, useNavigate, useSearch } from '@tanstack/react-router'
 import { AuthPanel } from './auth-panel'
 import { EmailConfirmationTab } from './email-confirmation-tab'
 import { LoginForm } from './login-form'
@@ -10,15 +13,14 @@ export function LoginScreen() {
   const login = useLocation({ select: (location) => location.state.login })
   const navigate = useNavigate({ from: '/auth/login' })
   const { data: session } = useQuery(api.auth.getSessionQueryOptions())
-  const { error, invitation } = useSearch({ from: '/auth/login' })
+  const { error, email, name, after } = useSearch({ from: '/auth/login' })
   const confirming = !error && login?.step === 'check-email'
 
-  if (session && !error && invitation) {
-    return (
-      <Navigate to="/invitation/org/$invitationId" params={{ invitationId: invitation }} replace />
-    )
-  }
-  if (session && !error) return <Navigate to="/" replace />
+  useEffect(() => {
+    if (session && !error) window.location.replace(loginDestination(after, router.origin).href)
+  }, [session, error, after])
+
+  if (session && !error) return null
 
   return (
     <AuthPanel title={confirming ? 'Check your inbox' : 'Sign in'}>
@@ -35,23 +37,27 @@ export function LoginScreen() {
           onEditEmail={() =>
             navigate({
               to: '.',
-              search: { invitation },
+              search: { after, email, name },
               replace: true,
-              state: { login: { step: 'edit', email: login.email } },
+              state: { login: { ...login, step: 'edit' } },
             })
           }
         />
       ) : (
         <LoginForm
-          initialEmail={login?.email ?? ''}
+          after={after}
+          initialEmail={login?.email ?? email ?? ''}
+          initialName={login?.name ?? name ?? ''}
           onRetry={
-            error ? () => navigate({ to: '.', search: { invitation }, replace: true }) : undefined
+            error
+              ? () => navigate({ to: '.', search: { after, email, name }, replace: true })
+              : undefined
           }
-          onSubmit={(email) =>
+          onSubmit={(submittedEmail, submittedName) =>
             navigate({
               to: '.',
-              search: { invitation },
-              state: { login: { step: 'check-email', email } },
+              search: { after, email, name },
+              state: { login: { step: 'check-email', email: submittedEmail, name: submittedName } },
             })
           }
         />

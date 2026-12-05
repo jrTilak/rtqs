@@ -5,7 +5,7 @@ export function AuthPanel({ title, children }: { title: string; children: ReactN
   return (
     <main className="grid min-h-svh place-items-center p-[clamp(16px,4vw,64px)]">
       <section
-        className="grid w-full max-w-[440px] overflow-hidden rounded-sm border border-[#dfdfeb] bg-white shadow-[0_20px_70px_-35px_#27244846] min-[651px]:min-h-[510px] min-[651px]:max-w-[940px] min-[651px]:grid-cols-[.88fr_1.12fr]"
+        className="grid w-full max-w-[480px] overflow-hidden rounded-sm border border-[#dfdfeb] bg-white shadow-[0_20px_70px_-35px_#27244846] min-[651px]:min-h-[510px] min-[651px]:max-w-[940px] min-[651px]:grid-cols-[.88fr_1.12fr]"
         aria-labelledby="login-title"
       >
         <AnswerCard />

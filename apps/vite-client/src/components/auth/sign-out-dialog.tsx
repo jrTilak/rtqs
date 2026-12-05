@@ -8,13 +8,11 @@ import { notifications } from '@mantine/notifications'
 export function SignOutDialog({
   opened,
   onClose,
-  invitation,
 }: {
   opened: boolean
   onClose: () => void
-  invitation?: string
 }) {
-  const logout = api.auth.useSignOut(invitation)
+  const logout = api.auth.useSignOut()
   return (
     <AppDialog
       opened={opened}

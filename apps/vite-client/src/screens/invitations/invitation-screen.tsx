@@ -31,7 +31,6 @@ export function InvitationScreen() {
               <SignOutDialog
                 opened={confirming}
                 onClose={() => setConfirming(false)}
-                invitation={invitationId}
               />
             </>
           )}

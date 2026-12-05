@@ -1,19 +1,30 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { queryKeys } from '@/api/query-keys'
 import { clearSessionQueries } from '@/api/query-client'
-import type { InvitationId } from '@/api/modules/members/lib'
+import { loginDestination } from '@/lib/login-destination'
 import { router } from '@/router'
 import { authClient } from './auth-client'
 
 export function useSignInWithMagicLink() {
   return useMutation({
-    mutationFn: async (
-      input: Pick<Parameters<typeof authClient.signIn.magicLink>[0], 'email' | 'name'>,
-    ) => {
+    mutationFn: async ({
+      after,
+      ...input
+    }: Required<Pick<Parameters<typeof authClient.signIn.magicLink>[0], 'email' | 'name'>> & {
+      after?: string
+    }) => {
+      const destination = loginDestination(after, router.origin)
+      const failure = new URL('/auth/login', router.origin)
+      if (after) {
+        failure.searchParams.set(
+          'after',
+          destination.pathname + destination.search + destination.hash,
+        )
+      }
       const { data, error } = await authClient.signIn.magicLink({
         ...input,
-        callbackURL: new URL('/', router.origin).href,
-        errorCallbackURL: new URL('/auth/login', router.origin).href,
+        callbackURL: destination.href,
+        errorCallbackURL: failure.href,
       })
       if (error) throw new Error(error.message || error.code)
       return data
@@ -35,7 +46,7 @@ export function useUpdateUser() {
   })
 }
 
-export function useSignOut(invitation?: InvitationId) {
+export function useSignOut() {
   const client = useQueryClient()
   return useMutation({
     mutationFn: async () => {
@@ -47,7 +58,6 @@ export function useSignOut(invitation?: InvitationId) {
       await clearSessionQueries(client)
       await router.navigate({
         to: '/auth/login',
-        search: { invitation },
         replace: true,
         reloadDocument: true,
       })

@@ -8,26 +8,29 @@ import { P } from '@/components/ui/p'
 import { loginSchema } from './schema'
 
 type LoginFormProps = {
+  after?: string
+  initialName: string
   initialEmail: string
   onRetry?: () => Promise<void>
-  onSubmit: (email: string) => Promise<void>
+  onSubmit: (email: string, name: string) => Promise<void>
 }
 
 const errorToastId = 'magic-link-request-error'
 
-export function LoginForm({ initialEmail, onRetry, onSubmit }: LoginFormProps) {
+export function LoginForm({ after, initialEmail, initialName, onRetry, onSubmit }: LoginFormProps) {
   const mutation = api.auth.useSignInWithMagicLink()
   const form = useForm({
-    defaultValues: { email: initialEmail },
+    defaultValues: { email: initialEmail, name: initialName },
     validators: { onBlur: loginSchema, onSubmit: loginSchema },
     onSubmit: async ({ value }) => {
       const email = value.email.trim()
+      const name = value.name.trim()
       notifications.hide(errorToastId)
       await onRetry?.()
       mutation.mutate(
-        { email },
+        { email, name, after },
         {
-          onSuccess: () => onSubmit(email),
+          onSuccess: () => onSubmit(email, name),
           onError: (error) =>
             notifications.show({ id: errorToastId, color: 'red', message: error.message }),
         },
@@ -39,6 +42,22 @@ export function LoginForm({ initialEmail, onRetry, onSubmit }: LoginFormProps) {
     <>
       <P className="mt-3.5 mb-7">Enter your email to get a one-time sign-in link.</P>
       <Form form={form} className="grid gap-4.5">
+        <form.Field name="name">
+          {(field) => (
+            <TextInput
+              label="Name"
+              required
+              error={field.state.meta.isTouched && field.state.meta.errors[0]?.message}
+              autoComplete="name"
+              name={field.name}
+              size="md"
+              classNames={{ label: 'mb-1.5 font-[650]' }}
+              value={field.state.value}
+              onBlur={field.handleBlur}
+              onChange={(event) => field.handleChange(event.currentTarget.value)}
+            />
+          )}
+        </form.Field>
         <form.Field name="email">
           {(field) => (
             <TextInput

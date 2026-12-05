@@ -13,6 +13,6 @@ declare module '@tanstack/react-router' {
   }
 
   interface HistoryState {
-    login?: { step: 'edit' | 'check-email'; email: string }
+    login?: { step: 'edit' | 'check-email'; email: string; name?: string }
   }
 }
