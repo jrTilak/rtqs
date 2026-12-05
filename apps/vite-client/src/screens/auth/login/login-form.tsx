@@ -1,14 +1,13 @@
+import { api } from '@/api'
 import { notifications } from '@mantine/notifications'
 import { Button, TextInput } from '@mantine/core'
 import { IconArrowRight } from '@tabler/icons-react'
 import { useForm } from '@tanstack/react-form'
-import { useSendMagicLink } from '@/api/modules/auth/hooks'
 import { Form } from '@/components/ui/form'
 import { P } from '@/components/ui/p'
 import { loginSchema } from './schema'
 
 type LoginFormProps = {
-  invitation?: string
   initialEmail: string
   onRetry?: () => Promise<void>
   onSubmit: (email: string) => Promise<void>
@@ -16,8 +15,8 @@ type LoginFormProps = {
 
 const errorToastId = 'magic-link-request-error'
 
-export function LoginForm({ invitation, initialEmail, onRetry, onSubmit }: LoginFormProps) {
-  const mutation = useSendMagicLink()
+export function LoginForm({ initialEmail, onRetry, onSubmit }: LoginFormProps) {
+  const mutation = api.auth.useSignInWithMagicLink()
   const form = useForm({
     defaultValues: { email: initialEmail },
     validators: { onBlur: loginSchema, onSubmit: loginSchema },
@@ -26,7 +25,7 @@ export function LoginForm({ invitation, initialEmail, onRetry, onSubmit }: Login
       notifications.hide(errorToastId)
       await onRetry?.()
       mutation.mutate(
-        { email, invitation },
+        { email },
         {
           onSuccess: () => onSubmit(email),
           onError: (error) =>

@@ -1,11 +1,13 @@
+import { useQuery } from '@tanstack/react-query'
+import { api } from '@/api'
 import { AppDialog } from '@/components/ui/app-dialog'
 import { useState } from 'react'
 import { Alert, Button, NativeSelect, Pagination, Tabs, TextInput } from '@mantine/core'
 import { useNavigate, useSearch } from '@tanstack/react-router'
 import { useDebouncedValue } from '@mantine/hooks'
 import { IconSearch, IconUserPlus } from '@tabler/icons-react'
-import { useMembers, useMemberRole } from '@/api/modules/members/hooks'
-import type { DirectoryQuery, MemberRole, MemberSort } from '@/api/modules/members/lib'
+import type { DirectoryQuery, MemberSort } from '@/screens/members/search-schema'
+import type { MemberRole } from '@/api/modules/members/lib'
 import { InviteForm } from './invite-form'
 import { MemberTable } from './member-table'
 import { PendingInvitations } from './pending-invitations'
@@ -15,11 +17,12 @@ export function MemberDirectory({ id, email }: { id: string; email?: string }) {
   const { tab, ...query } = useSearch({ from: '/_authenticated/_organization/members' })
   const [search] = useDebouncedValue(query.search.trim(), 200)
   const [inviting, setInviting] = useState(false)
-  const members = useMembers(id, { ...query, search })
-  const role = useMemberRole(id)
-  const owner = role.data === 'owner'
-  const canManage = !role.isError && (owner || role.data === 'admin')
+  const members = useQuery(api.members.searchMembersQueryOptions(id, { ...query, search }))
+  const role = useQuery(api.members.getActiveMemberRoleQueryOptions(id))
+  const owner = role.data?.role === 'owner'
+  const canManage = !role.isError && (owner || role.data?.role === 'admin')
   const result = members.data
+  const page = Math.min(query.page, Math.max(1, Math.ceil((result?.total ?? 0) / query.pageSize)))
   function changeQuery(changes: Partial<DirectoryQuery>) {
     void navigate({
       search: (current) => ({ ...current, page: 1, ...changes }),
@@ -117,7 +120,7 @@ export function MemberDirectory({ id, email }: { id: string; email?: string }) {
                 <div className="flex flex-wrap items-center gap-x-5 gap-y-3 border-t border-gray-200 px-4 py-3 text-sm text-gray-600">
                   <span aria-live="polite" className="mr-auto">
                     {result.total
-                      ? `${(result.page - 1) * query.pageSize + 1}–${(result.page - 1) * query.pageSize + result.members.length} of ${result.total}`
+                      ? `${(page - 1) * query.pageSize + 1}–${(page - 1) * query.pageSize + result.members.length} of ${result.total}`
                       : '0 members'}
                   </span>
                   <label className="flex items-center gap-2">
@@ -135,7 +138,7 @@ export function MemberDirectory({ id, email }: { id: string; email?: string }) {
                   <Pagination
                     size="sm"
                     total={Math.max(1, Math.ceil(result.total / query.pageSize))}
-                    value={result.page}
+                    value={page}
                     onChange={(page) => changeQuery({ page })}
                   />
                 </div>

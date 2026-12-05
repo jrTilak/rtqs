@@ -1,14 +1,14 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { createAuthClient } from 'better-auth/client';
-import { organizationMemberSearchClient } from '@jrtilak/better-auth-better-org/client';
+import { betterOrgClient } from '@jrtilak/better-auth-better-org/client';
 
 await test('sends multi-field filters as repeated GET parameters and returns the server page', async () => {
   const page = { members: [], total: 12 };
   let request;
   const client = createAuthClient({
     baseURL: 'https://quiz.example.test',
-    plugins: [organizationMemberSearchClient()],
+    plugins: [betterOrgClient()],
     fetchOptions: {
       customFetchImpl: (input, init) => {
         request = new Request(input, init);

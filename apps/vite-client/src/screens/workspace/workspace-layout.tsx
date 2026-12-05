@@ -8,11 +8,12 @@ import { UserMenu } from './user-menu'
 import { workspaceLinks } from './navigation'
 
 type Props = {
-  session: { activeOrganizationId?: string | null; userLabel?: string }
+  activeOrganizationId?: string | null
+  userLabel: string
   organizations: { id: string; name: string; slug: string }[]
 }
 
-export function WorkspaceLayout({ session, organizations }: Props) {
+export function WorkspaceLayout({ activeOrganizationId, userLabel, organizations }: Props) {
   const [opened, { toggle, close }] = useDisclosure(false)
   const [collapsed, setCollapsed] = useLocalStorage({
     key: 'rtqs-sidebar-collapsed',
@@ -62,7 +63,7 @@ export function WorkspaceLayout({ session, organizations }: Props) {
           <OrganizationSwitcher
             compact={compact}
             organizations={organizations}
-            activeId={session.activeOrganizationId}
+            activeId={activeOrganizationId}
             onSelect={close}
           />
         </div>
@@ -84,11 +85,7 @@ export function WorkspaceLayout({ session, organizations }: Props) {
           ))}
         </nav>
         <div className="border-t border-[#dfdfeb] py-3">
-          <UserMenu
-            compact={compact}
-            label={session.userLabel || 'Your account'}
-            onSelect={close}
-          />
+          <UserMenu compact={compact} label={userLabel} onSelect={close} />
         </div>
       </AppShell.Navbar>
       <AppShell.Header className="flex items-center gap-4 px-5 sm:px-8">

@@ -1,16 +1,17 @@
+import { useQuery } from '@tanstack/react-query'
+import { api } from '@/api'
 import { useState } from 'react'
 import { Alert, Button } from '@mantine/core'
 import { notifications } from '@mantine/notifications'
 import { Link, useNavigate, useParams } from '@tanstack/react-router'
 import { SignOutDialog } from '@/components/auth/sign-out-dialog'
-import { useAcceptInvitation, useInvitation } from '@/api/modules/members/hooks'
-import { roleLabel } from '@/api/modules/members/lib'
+import { roleLabel } from '@/api/modules/organization/roles'
 import { AuthPanel } from '@/screens/auth/login/auth-panel'
 
 export function InvitationScreen() {
-  const { invitationId } = useParams({ from: '/_authenticated/invitations/$invitationId' })
-  const invite = useInvitation(invitationId)
-  const accept = useAcceptInvitation()
+  const { invitationId } = useParams({ from: '/_authenticated/invitation/org/$invitationId' })
+  const invite = useQuery(api.members.getInvitationQueryOptions(invitationId))
+  const accept = api.members.useAcceptInvitation()
   const [confirming, setConfirming] = useState(false)
   const navigate = useNavigate()
   return (
@@ -44,7 +45,7 @@ export function InvitationScreen() {
           <Button
             loading={accept.isPending}
             onClick={() =>
-              accept.mutate(invitationId, {
+              accept.mutate({ invitationId }, {
                 onSuccess: () => navigate({ to: '/members', replace: true }),
                 onError: (error) => notifications.show({ color: 'red', message: error.message }),
               })

@@ -29,12 +29,12 @@ export type { MemberSearchTables } from '#tables';
  * });
  * ```
  */
-export class OrganizationMemberSearchPlugin<
+export class BetterOrgPlugin<
   Schema extends Record<string, unknown>,
 > implements BetterAuthPlugin {
   private readonly search: MemberSearch<Schema>;
 
-  readonly id = 'organization-member-search';
+  readonly id = 'better-org';
 
   /** Better Auth routes requests for the member directory to this endpoint. */
   readonly endpoints = {

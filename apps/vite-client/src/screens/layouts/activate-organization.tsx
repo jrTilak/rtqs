@@ -1,14 +1,14 @@
+import { api } from '@/api'
 import { useEffect, useRef } from 'react'
 import { Button } from '@mantine/core'
-import { useSwitchOrganization } from '@/api/modules/organization/hooks'
 
 export function ActivateOrganization({ id }: { id: string }) {
-  const { mutate, isError } = useSwitchOrganization()
+  const { mutate, isError } = api.organization.useSetActiveOrganization()
   const attempted = useRef<string | null>(null)
   useEffect(() => {
     if (attempted.current !== id) {
       attempted.current = id
-      mutate(id)
+      mutate({ organizationId: id })
     }
   }, [id, mutate])
 
@@ -17,7 +17,7 @@ export function ActivateOrganization({ id }: { id: string }) {
       {isError ? (
         <>
           <p>Couldn’t open your organization.</p>
-          <Button mt="md" onClick={() => mutate(id)}>
+          <Button mt="md" onClick={() => mutate({ organizationId: id })}>
             Try again
           </Button>
         </>

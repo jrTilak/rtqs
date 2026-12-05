@@ -1,6 +1,7 @@
-import { createFileRoute } from '@tanstack/react-router'
-import { InvitationScreen } from '@/screens/invitations/invitation-screen'
+import { createFileRoute, redirect } from '@tanstack/react-router'
 
 export const Route = createFileRoute('/_authenticated/invitations/$invitationId')({
-  component: InvitationScreen,
+  beforeLoad: ({ params }) => {
+    throw redirect({ to: '/invitation/org/$invitationId', params, replace: true })
+  },
 })

@@ -1,13 +1,14 @@
+import { useQuery } from '@tanstack/react-query'
+import { api } from '@/api'
 import { Alert, Button } from '@mantine/core'
 import { IconUserPlus } from '@tabler/icons-react'
-import { useInvitations } from '@/api/modules/members/hooks'
 import { InvitationActions } from './invitation-actions'
 import { MemberRoleBadge } from './member-role-badge'
 
 const dateFormat = new Intl.DateTimeFormat(undefined, { dateStyle: 'medium', timeStyle: 'short' })
 
 export function PendingInvitations({ id, onInvite }: { id: string; onInvite: () => void }) {
-  const invitations = useInvitations(id)
+  const invitations = useQuery(api.members.listInvitationsQueryOptions(id))
   return (
     <section className="min-w-0 rounded-sm border border-gray-200 bg-white">
       <div className="flex justify-end px-4 py-4 sm:px-5">

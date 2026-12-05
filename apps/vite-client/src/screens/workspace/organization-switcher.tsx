@@ -1,9 +1,9 @@
+import { api } from '@/api'
 import { AppDialog } from '@/components/ui/app-dialog'
 import { useState } from 'react'
 import { Menu } from '@mantine/core'
 import { notifications } from '@mantine/notifications'
 import { IconBuildingCommunity, IconCheck, IconPlus, IconSelector } from '@tabler/icons-react'
-import { useSwitchOrganization } from '@/api/modules/organization/hooks'
 import { CreateOrganizationForm } from '@/components/organization/create-organization-form'
 
 type Props = {
@@ -15,7 +15,7 @@ type Props = {
 
 export function OrganizationSwitcher({ organizations, activeId, compact, onSelect }: Props) {
   const [creating, setCreating] = useState(false)
-  const change = useSwitchOrganization()
+  const change = api.organization.useSetActiveOrganization()
   const active = organizations.find((org) => org.id === activeId)
   return (
     <>
@@ -58,7 +58,7 @@ export function OrganizationSwitcher({ organizations, activeId, compact, onSelec
                 rightSection={org.id === activeId && <IconCheck size={16} />}
                 onClick={() => {
                   if (org.id === activeId) return onSelect()
-                  change.mutate(org.id, {
+                  change.mutate({ organizationId: org.id }, {
                     onSuccess: onSelect,
                     onError: (error) =>
                       notifications.show({ color: 'red', message: error.message }),

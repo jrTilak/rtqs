@@ -1,8 +1,8 @@
+import { api } from '@/api'
 import { useState } from 'react'
 import { Button } from '@mantine/core'
 import { notifications } from '@mantine/notifications'
 import { IconMailForward, IconMailOff } from '@tabler/icons-react'
-import { useCancelInvitation, useInviteMember } from '@/api/modules/members/hooks'
 import { AppDialog } from '@/components/ui/app-dialog'
 import { DialogActions } from '@/components/ui/dialog-actions'
 
@@ -13,8 +13,8 @@ type Props = {
 
 export function InvitationActions({ organizationId, invitation }: Props) {
   const [confirming, setConfirming] = useState(false)
-  const resend = useInviteMember(organizationId)
-  const cancel = useCancelInvitation(organizationId)
+  const resend = api.members.useInviteMember()
+  const cancel = api.members.useCancelInvitation(organizationId)
   const role = invitation.role ?? 'member'
   const onError = (error: Error) => notifications.show({ color: 'red', message: error.message })
   const close = () => {
@@ -34,7 +34,7 @@ export function InvitationActions({ organizationId, invitation }: Props) {
             disabled={cancel.isPending}
             onClick={() =>
               resend.mutate(
-                { email: invitation.email, role, resend: true },
+                { organizationId, email: invitation.email, role, resend: true },
                 {
                   onError,
                   onSuccess: () => notifications.show({ message: 'Invitation resent.' }),
@@ -72,7 +72,7 @@ export function InvitationActions({ organizationId, invitation }: Props) {
             color="red"
             loading={cancel.isPending}
             onClick={() =>
-              cancel.mutate(invitation.id, {
+              cancel.mutate({ invitationId: invitation.id }, {
                 onError,
                 onSuccess: () => setConfirming(false),
               })

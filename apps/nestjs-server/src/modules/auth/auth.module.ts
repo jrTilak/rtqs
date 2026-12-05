@@ -13,7 +13,7 @@ import { MailModule } from '@/modules/mail/mail.module.js';
 import { MailService } from '@/modules/mail/mail.service.js';
 import { MailTemplateService } from '@/modules/mail/mail-template.service.js';
 import * as schema from '@/modules/db/schema/index.js';
-import { OrganizationMemberSearchPlugin } from '@jrtilak/better-auth-better-org/server';
+import { BetterOrgPlugin } from '@jrtilak/better-auth-better-org/server';
 
 const authLogger = new Logger('BetterAuth');
 
@@ -70,7 +70,7 @@ const authLogger = new Logger('BetterAuth');
                 );
               },
             }),
-            new OrganizationMemberSearchPlugin(db, schema),
+            new BetterOrgPlugin(db, schema),
             magicLink({
               storeToken: 'hashed',
               sendMagicLink: async ({ email, url }) => {

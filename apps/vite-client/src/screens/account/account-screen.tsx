@@ -1,12 +1,13 @@
+import { useQuery } from '@tanstack/react-query'
+import { api } from '@/api'
 import { Link } from '@tanstack/react-router'
 import { IconArrowLeft } from '@tabler/icons-react'
 import { Button } from '@mantine/core'
-import { useSession } from '@/api/modules/auth/hooks'
 import { AccountNameForm } from './account-name-form'
 
 export function AccountScreen() {
-  const session = useSession()
-  const profile = session.data?.profile
+  const session = useQuery(api.auth.getSessionQueryOptions())
+  const profile = session.data?.user
   return (
     <main className="mx-auto max-w-3xl px-5 py-8 text-ink sm:px-8">
       <title>Account settings · RTQS</title>
@@ -35,7 +36,7 @@ export function AccountScreen() {
               <dt className="text-sm font-medium text-gray-600">Member since</dt>
               <dd>
                 {new Intl.DateTimeFormat(undefined, { dateStyle: 'long' }).format(
-                  profile.createdAt,
+                  new Date(profile.createdAt),
                 )}
               </dd>
             </div>

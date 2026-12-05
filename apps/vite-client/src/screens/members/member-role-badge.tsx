@@ -1,4 +1,4 @@
-import { roleLabel } from '@/api/modules/members/lib'
+import { roleLabel } from '@/api/modules/organization/roles'
 
 export function MemberRoleBadge({ role }: { role: string }) {
   const color =

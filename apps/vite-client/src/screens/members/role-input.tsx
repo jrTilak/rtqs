@@ -1,5 +1,6 @@
 import { Select } from '@mantine/core'
-import { type MemberRole, roleLabel } from '@/api/modules/members/lib'
+import { type MemberRole } from '@/api/modules/members/lib'
+import { roleLabel } from '@/api/modules/organization/roles'
 
 export function RoleInput({
   value,

@@ -9,3 +9,6 @@ export const membersSearchSchema = z.object({
   page: z.number().int().positive().default(1).catch(1),
   pageSize: z.number().refine((value) => [10, 25, 50].includes(value)).default(10).catch(10),
 })
+
+export type DirectoryQuery = Omit<z.output<typeof membersSearchSchema>, 'tab'>
+export type MemberSort = DirectoryQuery['sort']

@@ -1,18 +1,18 @@
+import { api } from '@/api'
 import { Button, TextInput } from '@mantine/core'
 import { notifications } from '@mantine/notifications'
 import { useForm } from '@tanstack/react-form'
 import { z } from 'zod'
-import { useUpdateName } from '@/api/modules/auth/hooks'
 import { Form } from '@/components/ui/form'
 
 const nameSchema = z.string().trim().min(1, 'Enter your name.')
 
 export function AccountNameForm({ name }: { name: string }) {
-  const update = useUpdateName()
+  const update = api.auth.useUpdateUser()
   const form = useForm({
     defaultValues: { name },
     onSubmit: ({ value }) => {
-      update.mutate(value.name.trim(), {
+      update.mutate({ name: value.name.trim() }, {
         onSuccess: () => {
           form.reset({ name: value.name.trim() })
           notifications.show({ message: 'Name updated.' })

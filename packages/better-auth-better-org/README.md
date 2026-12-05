@@ -7,7 +7,7 @@ A private workspace plugin that adds multi-field member search to Better Auth or
 Register the plugin alongside Better Auth’s organization plugin. Pass the Drizzle database connection and the application's existing tables.
 
 ```ts
-import { OrganizationMemberSearchPlugin } from '@jrtilak/better-auth-better-org/server';
+import { BetterOrgPlugin } from '@jrtilak/better-auth-better-org/server';
 import { betterAuth } from 'better-auth';
 import { organization } from 'better-auth/plugins';
 
@@ -15,7 +15,7 @@ const auth = betterAuth({
   // Use your existing Better Auth database configuration.
   plugins: [
     organization(),
-    new OrganizationMemberSearchPlugin(db, {
+    new BetterOrgPlugin(db, {
       organization: schema.organization,
       member: schema.member,
       user: schema.user,
@@ -27,11 +27,11 @@ const auth = betterAuth({
 ## Client
 
 ```ts
-import { organizationMemberSearchClient } from '@jrtilak/better-auth-better-org/client';
+import { betterOrgClient } from '@jrtilak/better-auth-better-org/client';
 import { createAuthClient } from 'better-auth/client';
 
 const authClient = createAuthClient({
-  plugins: [organizationMemberSearchClient()],
+  plugins: [betterOrgClient()],
 });
 
 const { data, error } = await authClient.organization.searchMembers({

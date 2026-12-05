@@ -1,10 +1,10 @@
-import { useIsRestoring } from '@tanstack/react-query'
+import { api } from '@/api'
+import { useIsRestoring, useQuery } from '@tanstack/react-query'
 import { Navigate, Outlet, useParams } from '@tanstack/react-router'
-import { useSession } from '@/api/modules/auth/hooks'
 
 export function AuthenticatedLayout() {
   const restoring = useIsRestoring()
-  const session = useSession()
+  const session = useQuery(api.auth.getSessionQueryOptions())
   const { invitationId } = useParams({ strict: false })
 
   if (!session.data) {

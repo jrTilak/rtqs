@@ -1,10 +1,10 @@
+import { api } from '@/api'
 import { DialogActions } from '@/components/ui/dialog-actions'
 import { useRef } from 'react'
 import { Button, TextInput } from '@mantine/core'
 import { notifications } from '@mantine/notifications'
 import { useForm } from '@tanstack/react-form'
-import { useCreateOrganization } from '@/api/modules/organization/hooks'
-import { slugFromOrganizationName } from '@/api/modules/organization/lib'
+import { slugFromName } from '@/lib/slug'
 import { Form } from '@/components/ui/form'
 
 import { organizationSchema, organizationWithSlugSchema } from './schema'
@@ -18,7 +18,7 @@ export function CreateOrganizationForm({
   onCancel?: () => void
   onCreated?: () => void
 }) {
-  const create = useCreateOrganization()
+  const create = api.organization.useCreateOrganization()
   const hasCustomSlug = useRef(false)
   const schema = withSlug ? organizationWithSlugSchema : organizationSchema
   const form = useForm({
@@ -26,8 +26,10 @@ export function CreateOrganizationForm({
     validators: { onSubmit: schema },
     onSubmit: ({ value }) => {
       if (create.isPending) return
+      const name = value.name.trim()
+      const slug = withSlug ? value.slug.trim() : `${slugFromName(name) || 'org'}-${crypto.randomUUID()}`
       create.mutate(
-        { name: value.name.trim(), slug: withSlug ? value.slug.trim() : undefined },
+        { name, slug },
         {
           onSuccess: onCreated,
           onError: (error) => notifications.show({ color: 'red', message: error.message }),
@@ -52,7 +54,7 @@ export function CreateOrganizationForm({
             onChange={(event) => {
               const name = event.currentTarget.value
               if (withSlug && !hasCustomSlug.current) {
-                form.setFieldValue('slug', slugFromOrganizationName(name))
+                form.setFieldValue('slug', slugFromName(name))
               }
               field.handleChange(name)
             }}

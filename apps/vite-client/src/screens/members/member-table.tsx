@@ -1,5 +1,6 @@
 import { IconArrowDown, IconArrowsSort, IconArrowUp } from '@tabler/icons-react'
-import type { DirectoryQuery, Member, MemberSort } from '@/api/modules/members/lib'
+import type { DirectoryQuery, MemberSort } from '@/screens/members/search-schema'
+import type { Member } from '@/api/modules/members/lib'
 import { MemberActions } from './member-actions'
 import { MemberRoleBadge } from './member-role-badge'
 

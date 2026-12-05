@@ -1,6 +1,7 @@
+import { useQuery } from '@tanstack/react-query'
+import { api } from '@/api'
 import { Alert } from '@mantine/core'
 import { Navigate, useLocation, useNavigate, useSearch } from '@tanstack/react-router'
-import { useSession } from '@/api/modules/auth/hooks'
 import { AuthPanel } from './auth-panel'
 import { EmailConfirmationTab } from './email-confirmation-tab'
 import { LoginForm } from './login-form'
@@ -8,13 +9,13 @@ import { LoginForm } from './login-form'
 export function LoginScreen() {
   const login = useLocation({ select: (location) => location.state.login })
   const navigate = useNavigate({ from: '/auth/login' })
-  const { data: session } = useSession()
+  const { data: session } = useQuery(api.auth.getSessionQueryOptions())
   const { error, invitation } = useSearch({ from: '/auth/login' })
   const confirming = !error && login?.step === 'check-email'
 
   if (session && !error && invitation) {
     return (
-      <Navigate to="/invitations/$invitationId" params={{ invitationId: invitation }} replace />
+      <Navigate to="/invitation/org/$invitationId" params={{ invitationId: invitation }} replace />
     )
   }
   if (session && !error) return <Navigate to="/" replace />
@@ -42,7 +43,6 @@ export function LoginScreen() {
         />
       ) : (
         <LoginForm
-          invitation={invitation}
           initialEmail={login?.email ?? ''}
           onRetry={
             error ? () => navigate({ to: '.', search: { invitation }, replace: true }) : undefined

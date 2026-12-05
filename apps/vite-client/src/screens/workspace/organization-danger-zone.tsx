@@ -1,8 +1,8 @@
+import { api } from '@/api'
 import { useState } from 'react'
 import { Button, TextInput } from '@mantine/core'
 import { notifications } from '@mantine/notifications'
 import { IconTrash } from '@tabler/icons-react'
-import { useDeleteOrganization } from '@/api/modules/organization/hooks'
 import { AppDialog } from '@/components/ui/app-dialog'
 import { DialogActions } from '@/components/ui/dialog-actions'
 
@@ -13,7 +13,7 @@ export function OrganizationDangerZone({
 }) {
   const [opened, setOpened] = useState(false)
   const [confirmation, setConfirmation] = useState('')
-  const deletion = useDeleteOrganization()
+  const deletion = api.organization.useDeleteOrganization()
   const matches = confirmation === organization.name && confirmation.length > 0
   function close() {
     if (!deletion.isPending) setOpened(false)
@@ -63,7 +63,7 @@ export function OrganizationDangerZone({
             loading={deletion.isPending}
             onClick={() => {
               if (!matches || deletion.isPending) return
-              deletion.mutate(organization.id, {
+              deletion.mutate({ organizationId: organization.id }, {
                 onError: (error) => notifications.show({ color: 'red', message: error.message }),
               })
             }}

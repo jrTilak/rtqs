@@ -1,10 +1,10 @@
+import { api } from '@/api'
 import { AppDialog } from '@/components/ui/app-dialog'
 import { DialogActions } from '@/components/ui/dialog-actions'
 import { useState } from 'react'
 import { ActionIcon, Button, Menu } from '@mantine/core'
 import { notifications } from '@mantine/notifications'
 import { IconCopy, IconDots, IconUserMinus, IconUserEdit } from '@tabler/icons-react'
-import { useRemoveMember, useUpdateMemberRole } from '@/api/modules/members/hooks'
 import type { Member, MemberRole } from '@/api/modules/members/lib'
 import { RoleInput } from './role-input'
 
@@ -19,8 +19,8 @@ export function MemberActions({
 }) {
   const [action, setAction] = useState<'role' | 'remove' | null>(null)
   const [role, setRole] = useState<MemberRole>(member.role as MemberRole)
-  const update = useUpdateMemberRole(member.organizationId)
-  const remove = useRemoveMember(member.organizationId)
+  const update = api.members.useUpdateMemberRole()
+  const remove = api.members.useRemoveMember()
   const busy = update.isPending || remove.isPending
   const label = member.user.name || member.user.email
   const close = () => setAction(null)
@@ -90,7 +90,10 @@ export function MemberActions({
               loading={busy}
               disabled={role === member.role}
               onClick={() =>
-                update.mutate({ memberId: member.id, role }, { onSuccess: close, onError })
+                update.mutate(
+                  { organizationId: member.organizationId, memberId: member.id, role },
+                  { onSuccess: close, onError },
+                )
               }
             >
               Save role
@@ -99,7 +102,12 @@ export function MemberActions({
             <Button
               color="red"
               loading={busy}
-              onClick={() => remove.mutate(member.id, { onSuccess: close, onError })}
+              onClick={() =>
+                remove.mutate(
+                  { organizationId: member.organizationId, memberIdOrEmail: member.id },
+                  { onSuccess: close, onError },
+                )
+              }
             >
               Remove member
             </Button>

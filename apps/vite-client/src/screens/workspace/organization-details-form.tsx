@@ -1,7 +1,8 @@
+import { useQuery } from '@tanstack/react-query'
+import { api } from '@/api'
 import { Button, TextInput } from '@mantine/core'
 import { notifications } from '@mantine/notifications'
 import { useForm } from '@tanstack/react-form'
-import { useCanUpdateOrganization, useUpdateOrganization } from '@/api/modules/organization/hooks'
 import { organizationWithSlugSchema } from '@/components/organization/schema'
 import { Form } from '@/components/ui/form'
 
@@ -10,9 +11,14 @@ export function OrganizationDetailsForm({
 }: {
   organization: { id: string; name: string; slug: string }
 }) {
-  const permission = useCanUpdateOrganization(organization.id)
+  const permission = useQuery(
+    api.organization.hasPermissionQueryOptions({
+      organizationId: organization.id,
+      permissions: { organization: ['update'] },
+    }),
+  )
   const editable = permission.data === true && !permission.isError
-  const update = useUpdateOrganization()
+  const update = api.organization.useUpdateOrganization()
   const form = useForm({
     defaultValues: { name: organization.name, slug: organization.slug },
     validators: { onBlur: organizationWithSlugSchema, onSubmit: organizationWithSlugSchema },
@@ -20,7 +26,7 @@ export function OrganizationDetailsForm({
       if (!editable || update.isPending) return
       const details = organizationWithSlugSchema.parse(value)
       update.mutate(
-        { id: organization.id, ...details },
+        { organizationId: organization.id, data: details },
         {
           onSuccess: () => {
             form.reset(details)

@@ -1,23 +1,19 @@
 import { randomUUID } from 'node:crypto';
 import { betterAuth } from 'better-auth';
 import { createAuthClient } from 'better-auth/client';
-import { organizationMemberSearchClient } from '@jrtilak/better-auth-better-org/client';
+import { betterOrgClient } from '@jrtilak/better-auth-better-org/client';
 import { drizzleAdapter } from '@better-auth/drizzle-adapter';
 import { organization, testUtils } from 'better-auth/plugins';
 import { drizzle } from 'drizzle-orm/node-postgres';
 import * as schema from '@/modules/db/schema/index.js';
-import { OrganizationMemberSearchPlugin } from '@jrtilak/better-auth-better-org/server';
+import { BetterOrgPlugin } from '@jrtilak/better-auth-better-org/server';
 
 async function createFixture(db: ReturnType<typeof createDatabase>) {
   const baseURL = 'http://localhost:3000';
   const auth = betterAuth({
     baseURL,
     database: drizzleAdapter(db, { provider: 'pg', schema }),
-    plugins: [
-      organization(),
-      new OrganizationMemberSearchPlugin(db, schema),
-      testUtils(),
-    ],
+    plugins: [organization(), new BetterOrgPlugin(db, schema), testUtils()],
   });
   const { test } = await auth.$context;
   const id = randomUUID();
@@ -63,7 +59,7 @@ async function createFixture(db: ReturnType<typeof createDatabase>) {
 
   const client = createAuthClient({
     baseURL,
-    plugins: [organizationMemberSearchClient()],
+    plugins: [betterOrgClient()],
     fetchOptions: {
       headers,
       customFetchImpl: (input, init) => auth.handler(new Request(input, init)),

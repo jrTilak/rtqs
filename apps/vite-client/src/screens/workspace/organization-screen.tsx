@@ -1,21 +1,20 @@
+import { useQuery } from '@tanstack/react-query'
+import { api } from '@/api'
 import { IconAdjustmentsHorizontal, IconAlertTriangle } from '@tabler/icons-react'
 import { Tabs } from '@mantine/core'
 import { useNavigate, useSearch } from '@tanstack/react-router'
-import { useSession } from '@/api/modules/auth/hooks'
-import { useMemberRole } from '@/api/modules/members/hooks'
-import { useOrganizations } from '@/api/modules/organization/hooks'
 import { OrganizationDetailsForm } from './organization-details-form'
 import { OrganizationDangerZone } from './organization-danger-zone'
 
 export function OrganizationScreen() {
-  const session = useSession()
-  const organizations = useOrganizations()
+  const session = useQuery(api.auth.getSessionQueryOptions())
+  const organizations = useQuery(api.organization.listOrganizationsQueryOptions())
   const navigate = useNavigate({ from: '/organization' })
   const { tab } = useSearch({ from: '/_authenticated/_organization/organization' })
-  const active = organizations.data?.find((org) => org.id === session.data?.activeOrganizationId)
-  const role = useMemberRole(active?.id ?? '')
+  const active = organizations.data?.find((org) => org.id === session.data?.session.activeOrganizationId)
+  const role = useQuery(api.members.getActiveMemberRoleQueryOptions(active?.id ?? ''))
   if (!active) return null
-  const owner = !role.isError && role.data === 'owner'
+  const owner = !role.isError && role.data?.role === 'owner'
   return (
     <div className="mx-auto w-full max-w-[54rem] px-4 py-6 sm:px-8 sm:py-10 lg:py-12">
       <Tabs

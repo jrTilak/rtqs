@@ -1,9 +1,9 @@
+import { api } from '@/api'
 import { DialogActions } from '@/components/ui/dialog-actions'
 import { Button, TextInput } from '@mantine/core'
 import { notifications } from '@mantine/notifications'
 import { useForm } from '@tanstack/react-form'
 import { z } from 'zod'
-import { useInviteMember } from '@/api/modules/members/hooks'
 import type { MemberRole } from '@/api/modules/members/lib'
 import { Form } from '@/components/ui/form'
 import { RoleInput } from './role-input'
@@ -21,12 +21,12 @@ export function InviteForm({
   onClose: () => void
   onInvited: () => void
 }) {
-  const invite = useInviteMember(id)
+  const invite = api.members.useInviteMember()
   const form = useForm({
     defaultValues: { email: '', role: 'member' as MemberRole },
     onSubmit: ({ value }) =>
       invite.mutate(
-        { email: value.email.trim(), role: value.role },
+        { organizationId: id, email: value.email.trim(), role: value.role },
         {
           onSuccess: () => {
             notifications.show({ message: 'Invitation sent.' })
