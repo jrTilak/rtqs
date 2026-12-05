@@ -2,14 +2,10 @@ import { useState } from 'react'
 import { ActionIcon, UnstyledButton } from '@mantine/core'
 import { notifications } from '@mantine/notifications'
 import { IconCopy, IconLogout } from '@tabler/icons-react'
-import { useQuery } from '@tanstack/react-query'
-import { api } from '@/api'
 import { SignOutDialog } from '@/components/auth/sign-out-dialog'
 
-export function OnboardingAccount() {
-  const { data: session } = useQuery(api.auth.getSessionQueryOptions())
+export function OnboardingAccount({ email }: { email: string }) {
   const [confirming, setConfirming] = useState(false)
-  const email = session?.user.email
 
   return (
     <div className="mt-5 border-t border-white/20 pt-4 text-white md:mt-auto">

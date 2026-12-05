@@ -1,14 +1,21 @@
 import { Tabs } from '@mantine/core'
+import { useQuery } from '@tanstack/react-query'
 import { IconBuildingPlus, IconChevronRight, IconMail } from '@tabler/icons-react'
 import { useNavigate, useSearch } from '@tanstack/react-router'
 import { OnboardingInvitations } from './onboarding-invitations'
 import { OnboardingAccount } from './onboarding-account'
 import { CreateOrganizationForm } from './create-organization-form'
 import { P } from '@/components/ui/p'
+import { api } from '@/api'
 
 export function OnboardingScreen() {
   const { tab } = useSearch({ from: '/_authenticated/_organization/onboarding' })
   const navigate = useNavigate({ from: '/onboarding' })
+  const { data: session } = useQuery(api.auth.getSessionQueryOptions())
+
+  if (!session) return null
+  const { name, email } = session.user
+  const suggestedName = `${name.trim() || email.split('@')[0]}’s organization`
 
   return (
     <main className="grid min-h-svh place-items-center bg-cloud px-4 py-8 sm:px-8">
@@ -56,7 +63,7 @@ export function OnboardingScreen() {
               </Tabs.Tab>
             ))}
           </Tabs.List>
-          <OnboardingAccount />
+          <OnboardingAccount email={email} />
         </div>
 
         <div className="flex h-[27rem] min-w-0 flex-col overflow-y-auto px-6 py-8 sm:px-10 md:h-[31rem] md:px-12">
@@ -66,7 +73,7 @@ export function OnboardingScreen() {
             </h1>
             <P className="mt-2 mb-7 text-sm">Choose the name your members will see.</P>
             <CreateOrganizationForm
-              initialName="My organization"
+              initialName={suggestedName}
               onCreated={() => void navigate({ to: '/', replace: true })}
             />
           </Tabs.Panel>
