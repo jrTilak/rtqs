@@ -4,7 +4,7 @@ import { useState } from 'react'
 import { Menu } from '@mantine/core'
 import { notifications } from '@mantine/notifications'
 import { IconBuildingCommunity, IconCheck, IconPlus, IconSelector } from '@tabler/icons-react'
-import { CreateOrganizationForm } from '@/components/organization/create-organization-form'
+import { CreateOrganizationForm } from '@/screens/onboarding/create-organization-form'
 
 type Props = {
   organizations: { id: string; name: string; slug: string }[]
@@ -87,7 +87,6 @@ export function OrganizationSwitcher({ organizations, activeId, compact, onSelec
         icon={IconBuildingCommunity}
       >
         <CreateOrganizationForm
-          withSlug
           onCancel={() => setCreating(false)}
           onCreated={() => {
             setCreating(false)

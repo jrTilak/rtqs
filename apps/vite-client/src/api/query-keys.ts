@@ -10,11 +10,13 @@ export const queryKeys = {
     pages: (id: string) => [...queryKeys.members.organization(id), 'pages'] as const,
     page: (id: string, query: DirectoryQuery) => [...queryKeys.members.pages(id), query] as const,
     role: (id: string) => [...queryKeys.members.organization(id), 'active-member-role'] as const,
+    userInvitations: () => ['user-invitations'] as const,
     invitations: (id: string) => [...queryKeys.members.organization(id), 'invitations'] as const,
     invitation: (id: string) => ['invitation', id] as const,
   },
   organization: {
     list: () => ['organization', 'list'] as const,
+    checkSlug: (slug: string) => ['organization', 'check-slug', slug] as const,
     permissions: (id: string) => ['organization', id, 'permissions'] as const,
     hasPermission: ({
       organizationId,

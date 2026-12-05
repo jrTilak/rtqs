@@ -3,7 +3,7 @@ import { api } from '@/api'
 import { Button, TextInput } from '@mantine/core'
 import { notifications } from '@mantine/notifications'
 import { useForm } from '@tanstack/react-form'
-import { organizationWithSlugSchema } from '@/components/organization/schema'
+import { organizationWithSlugSchema } from '@/screens/onboarding/schema'
 import { Form } from '@/components/ui/form'
 
 export function OrganizationDetailsForm({

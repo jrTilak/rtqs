@@ -25,3 +25,21 @@ export function hasPermissionQueryOptions(
     },
   })
 }
+
+export function checkSlugQueryOptions(
+  slug: Parameters<typeof authClient.organization.checkSlug>[0]['slug'],
+) {
+  return queryOptions({
+    queryKey: queryKeys.organization.checkSlug(slug),
+    queryFn: async ({ signal }) => {
+      const { data, error } = await authClient.organization.checkSlug({
+        slug,
+        fetchOptions: { signal },
+      })
+      if (error?.code === 'ORGANIZATION_SLUG_ALREADY_TAKEN') return false
+      if (error) throw new Error(error.message || error.code)
+      return data.status
+    },
+    retry: false,
+  })
+}

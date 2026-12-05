@@ -57,3 +57,18 @@ export function getInvitationQueryOptions(id: InvitationId) {
     retry: false,
   })
 }
+
+export function listUserInvitationsQueryOptions() {
+  return queryOptions({
+    queryKey: queryKeys.members.userInvitations(),
+    queryFn: async ({ signal }) => {
+      const { data, error } = await authClient.organization.listUserInvitations({
+        fetchOptions: { signal },
+      })
+      if (error) throw new Error(error.message || error.code)
+      return data
+    },
+    select: (invitations) =>
+      invitations.filter((invite) => new Date(invite.expiresAt).getTime() > Date.now()),
+  })
+}

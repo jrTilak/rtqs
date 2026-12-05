@@ -87,6 +87,7 @@ export function useAcceptInvitation() {
     },
     onSuccess: async ({ invitation: { organizationId } }, { invitationId }) => {
       await Promise.all([
+        client.invalidateQueries({ queryKey: queryKeys.members.userInvitations() }),
         client.invalidateQueries({ queryKey: queryKeys.organization.list(), refetchType: 'all' }),
         client.invalidateQueries({ queryKey: queryKeys.auth.session() }),
         client.invalidateQueries({ queryKey: queryKeys.members.organization(organizationId) }),
@@ -96,5 +97,26 @@ export function useAcceptInvitation() {
         }),
       ])
     },
+  })
+}
+
+export function useRejectInvitation() {
+  const client = useQueryClient()
+  return useMutation({
+    mutationFn: async (
+      input: Pick<Parameters<typeof authClient.organization.rejectInvitation>[0], 'invitationId'>,
+    ) => {
+      const { data, error } = await authClient.organization.rejectInvitation(input)
+      if (error) throw new Error(error.message || error.code)
+      return data
+    },
+    onSuccess: (_, { invitationId }) =>
+      Promise.all([
+        client.invalidateQueries({ queryKey: queryKeys.members.userInvitations() }),
+        client.invalidateQueries({
+          queryKey: queryKeys.members.invitation(invitationId),
+          refetchType: 'none',
+        }),
+      ]),
   })
 }

@@ -32,7 +32,6 @@ export function OrganizationLayout() {
 
   const onboarding = pathname.replace(/\/$/, '') === '/onboarding'
   if (organizations.data.length === 0 && !onboarding) return <Navigate to="/onboarding" replace />
-  if (organizations.data.length > 0 && onboarding) return <Navigate to="/" replace />
   if (onboarding) return <Outlet />
   if (!organizations.data.some((org) => org.id === session.data?.session.activeOrganizationId)) {
     if (restoring || organizations.isFetching || session.isFetching) {

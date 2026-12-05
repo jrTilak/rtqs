@@ -1,11 +1,7 @@
 import { z } from 'zod'
 
-export const organizationSchema = z.object({
+export const organizationWithSlugSchema = z.object({
   name: z.string().trim().min(1, 'Enter an organization name.'),
-  slug: z.string(),
-})
-
-export const organizationWithSlugSchema = organizationSchema.extend({
   slug: z
     .string()
     .trim()
