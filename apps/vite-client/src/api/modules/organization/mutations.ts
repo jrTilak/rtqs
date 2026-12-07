@@ -17,7 +17,7 @@ export function useCreateOrganization() {
     },
     onSuccess: () =>
       Promise.all([
-        client.invalidateQueries({ queryKey }),
+        client.invalidateQueries({ queryKey, refetchType: 'all' }),
         client.invalidateQueries({ queryKey: queryKeys.auth.session() }),
       ]),
   })

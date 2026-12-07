@@ -11,7 +11,7 @@ export function OrganizationLayout() {
   const organizations = useQuery(api.organization.listOrganizationsQueryOptions())
 
   if (!session.data) return null
-  if (organizations.data === undefined) {
+  if (!organizations.data?.length) {
     if (organizations.isError) {
       return (
         <main className="mx-auto max-w-md p-6">
@@ -22,6 +22,9 @@ export function OrganizationLayout() {
         </main>
       )
     }
+    if (organizations.isSuccess && !organizations.isFetching && !restoring) {
+      return <Navigate to="/onboarding" replace />
+    }
     return (
       <main className="p-6" role="status">
         Loading your organization…
@@ -29,7 +32,6 @@ export function OrganizationLayout() {
     )
   }
 
-  if (organizations.data.length === 0) return <Navigate to="/onboarding" replace />
   if (!organizations.data.some((org) => org.id === session.data?.session.activeOrganizationId)) {
     if (restoring || organizations.isFetching || session.isFetching) {
       return (

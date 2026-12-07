@@ -21,7 +21,7 @@ export function LoginForm({ after, initialEmail, initialName, onRetry, onSubmit 
   const mutation = api.auth.useSignInWithMagicLink()
   const form = useForm({
     defaultValues: { email: initialEmail, name: initialName },
-    validators: { onBlur: loginSchema, onSubmit: loginSchema },
+    validators: { onSubmit: loginSchema },
     onSubmit: async ({ value }) => {
       const email = value.email.trim()
       const name = value.name.trim()
@@ -42,7 +42,7 @@ export function LoginForm({ after, initialEmail, initialName, onRetry, onSubmit 
     <>
       <P className="mt-3.5 mb-7">Enter your email to get a one-time sign-in link.</P>
       <Form form={form} className="grid gap-4.5">
-        <form.Field name="name">
+        <form.Field name="name" validators={{ onBlur: loginSchema.shape.name }}>
           {(field) => (
             <TextInput
               label="Name"
@@ -58,7 +58,7 @@ export function LoginForm({ after, initialEmail, initialName, onRetry, onSubmit 
             />
           )}
         </form.Field>
-        <form.Field name="email">
+        <form.Field name="email" validators={{ onBlur: loginSchema.shape.email }}>
           {(field) => (
             <TextInput
               type="email"
