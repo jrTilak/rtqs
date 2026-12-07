@@ -75,7 +75,7 @@ it('routes each message to the selected queue and lets its worker handle SMTP', 
         },
       );
       await expect(mail.send(message, { queue: name })).resolves.toBe(true);
-      expect(queue.add).toHaveBeenCalledExactlyOnceWith(message);
+      expect(queue.add).toHaveBeenCalledExactlyOnceWith(message, undefined);
     }
     expect(sendMail).not.toHaveBeenCalled();
     sendMail.mockResolvedValueOnce({ rejected: [] });

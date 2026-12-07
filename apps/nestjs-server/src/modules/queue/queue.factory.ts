@@ -1,6 +1,6 @@
 import { isDeepStrictEqual } from 'node:util';
 import { Logger, type BeforeApplicationShutdown } from '@nestjs/common';
-import { PgBoss, type QueueOptions, type WorkOptions } from 'pg-boss';
+import { PgBoss, type Db, type QueueOptions, type WorkOptions } from 'pg-boss';
 import type { z } from 'zod';
 
 export type QueueHandle<S extends z.ZodObject> = Awaited<
@@ -44,12 +44,12 @@ export class QueueFactory implements BeforeApplicationShutdown {
        * @returns The persisted job ID.
        * @throws If validation fails or the job cannot be enqueued.
        */
-      async add(payload: z.input<S>): Promise<string> {
+      async add(payload: z.input<S>, db?: Db): Promise<string> {
         // A JSON conversion (e.g. NaN to null) must neither hide invalid input nor create an invalid job.
         const data: object = JSON.parse(JSON.stringify(payload));
         if (!isDeepStrictEqual(payload, data)) await schema.parseAsync(payload);
         await schema.parseAsync(data);
-        const id = await boss.send(name, data, options);
+        const id = await boss.send(name, data, { ...options, db });
         if (!id) throw new Error(`Could not enqueue a job in ${name}.`);
         logger.debug(`Enqueued job ${id}`);
         return id;

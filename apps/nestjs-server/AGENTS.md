@@ -2,6 +2,9 @@
 
 ## NestJS
 
+Follow the structure and naming of neighboring modules when adding server code. Keep DTO schemas and their inferred types in the owning module’s `dto/` folder, use `*.dto.ts` filenames, and end DTO type names with `Dto`.
+Prefix private class members with `_`, including methods, fields, and constructor parameter properties.
+
 This app's version of NestJS is likely newer than what you know. https://docs.nestjs.com/llms.txt indexes its documentation, with a markdown page per chapter.
 
 The official NestJS agent skills are installed with `npx @nestjs/skills add --agent all`, which also updates them: the mistakes agents make in Nest apps, with recipes checked on the released packages. An agent loads a skill when a task matches it.
