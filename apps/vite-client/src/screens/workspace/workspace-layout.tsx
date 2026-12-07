@@ -4,16 +4,17 @@ import { ActionIcon, AppShell, Burger } from '@mantine/core'
 import { useDisclosure, useLocalStorage, useMediaQuery } from '@mantine/hooks'
 import { Link, Outlet, useLocation } from '@tanstack/react-router'
 import { OrganizationSwitcher } from './organization-switcher'
-import { UserMenu } from './user-menu'
+import { SidebarProfile } from './sidebar-profile'
 import { workspaceLinks } from './navigation'
 
 type Props = {
   activeOrganizationId?: string | null
+  userImage?: string | null
   userLabel: string
   organizations: { id: string; name: string; slug: string }[]
 }
 
-export function WorkspaceLayout({ activeOrganizationId, userLabel, organizations }: Props) {
+export function WorkspaceLayout({ activeOrganizationId, userLabel, userImage, organizations }: Props) {
   const [opened, { toggle, close }] = useDisclosure(false)
   const [collapsed, setCollapsed] = useLocalStorage({
     key: 'rtqs-sidebar-collapsed',
@@ -74,9 +75,11 @@ export function WorkspaceLayout({ activeOrganizationId, userLabel, organizations
               aria-label={label}
               key={to}
               to={to}
+              target={to === '/account' ? '_blank' : undefined}
+              rel={to === '/account' ? 'noopener noreferrer' : undefined}
               activeOptions={{ exact: true }}
               onClick={close}
-              className="mb-1 flex items-center gap-3 rounded-sm px-3 py-2.5 text-sm font-semibold text-[#55556b] last:mt-auto hover:bg-[#efeff6]"
+              className={`mb-1 flex items-center gap-3 rounded-sm px-3 py-2.5 text-sm font-semibold text-[#55556b] hover:bg-[#efeff6] ${to === '/organization' ? 'mt-auto' : ''}`}
               activeProps={{ className: 'bg-[#eae8ff] text-brand' }}
             >
               <Icon size={18} stroke={1.7} />
@@ -85,7 +88,12 @@ export function WorkspaceLayout({ activeOrganizationId, userLabel, organizations
           ))}
         </nav>
         <div className="border-t border-[#dfdfeb] py-3">
-          <UserMenu compact={compact} label={userLabel} onSelect={close} />
+          <SidebarProfile
+            compact={compact}
+            label={userLabel}
+            image={userImage}
+            organizationId={activeOrganizationId ?? ''}
+          />
         </div>
       </AppShell.Navbar>
       <AppShell.Header className="flex items-center gap-4 px-5 sm:px-8">

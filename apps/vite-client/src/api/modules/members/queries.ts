@@ -69,6 +69,6 @@ export function listUserInvitationsQueryOptions() {
       return data
     },
     select: (invitations) =>
-      invitations.filter((invite) => new Date(invite.expiresAt).getTime() > Date.now()),
+      invitations.filter((invite) => invite.status === 'pending' && new Date(invite.expiresAt).getTime() > Date.now()),
   })
 }

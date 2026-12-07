@@ -47,7 +47,7 @@ export function AccountNameForm({ name }: { name: string }) {
             disabled={unchanged}
             loading={update.isPending}
           >
-            Save name
+            Save changes
           </Button>
         )}
       </form.Subscribe>

@@ -1,7 +1,7 @@
 import { api } from '@/api'
 import { Button } from '@mantine/core'
 import { useIsRestoring, useQuery } from '@tanstack/react-query'
-import { Navigate, Outlet, useLocation } from '@tanstack/react-router'
+import { Navigate } from '@tanstack/react-router'
 import { WorkspaceLayout } from '@/screens/workspace/workspace-layout'
 import { ActivateOrganization } from './activate-organization'
 
@@ -9,7 +9,6 @@ export function OrganizationLayout() {
   const restoring = useIsRestoring()
   const session = useQuery(api.auth.getSessionQueryOptions())
   const organizations = useQuery(api.organization.listOrganizationsQueryOptions())
-  const pathname = useLocation({ select: (location) => location.pathname })
 
   if (!session.data) return null
   if (organizations.data === undefined) {
@@ -30,9 +29,7 @@ export function OrganizationLayout() {
     )
   }
 
-  const onboarding = pathname.replace(/\/$/, '') === '/onboarding'
-  if (organizations.data.length === 0 && !onboarding) return <Navigate to="/onboarding" replace />
-  if (onboarding) return <Outlet />
+  if (organizations.data.length === 0) return <Navigate to="/onboarding" replace />
   if (!organizations.data.some((org) => org.id === session.data?.session.activeOrganizationId)) {
     if (restoring || organizations.isFetching || session.isFetching) {
       return (
@@ -47,6 +44,7 @@ export function OrganizationLayout() {
     <WorkspaceLayout
       organizations={organizations.data}
       activeOrganizationId={session.data.session.activeOrganizationId}
+      userImage={session.data.user.image}
       userLabel={session.data.user.name || session.data.user.email || 'Your account'}
     />
   )

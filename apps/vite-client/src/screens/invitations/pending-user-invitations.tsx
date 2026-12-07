@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { Alert, Button } from '@mantine/core'
 import { notifications } from '@mantine/notifications'
 import { useQuery } from '@tanstack/react-query'
-import { Link } from '@tanstack/react-router'
+import { Link, useNavigate } from '@tanstack/react-router'
 import { IconCheck, IconInbox } from '@tabler/icons-react'
 import { api } from '@/api'
 import { roleLabel } from '@/api/modules/organization/roles'
@@ -12,9 +12,10 @@ import { P } from '@/components/ui/p'
 import { InvitationConfirmationDialog } from '@/screens/invitations/invitation-confirmation-dialog'
 import { MemberRoleBadge } from '@/screens/members/member-role-badge'
 
-export function OnboardingInvitations() {
+export function PendingUserInvitations({ onboarding = false }: { onboarding?: boolean }) {
+  const navigate = useNavigate()
   const invitations = useQuery(api.members.listUserInvitationsQueryOptions())
-  const { data: organizations } = useQuery(api.organization.listOrganizationsQueryOptions())
+  const { data: organizations } = useQuery({ ...api.organization.listOrganizationsQueryOptions(), enabled: onboarding })
   const accept = api.members.useAcceptInvitation()
   const decline = api.members.useRejectInvitation()
   const [dialog, setDialog] = useState<{
@@ -37,7 +38,13 @@ export function OnboardingInvitations() {
       void invitations.refetch()
     }
     if (step === 'accept') {
-      accept.mutate(input, { onSuccess: () => setDialog({ step: 'joined', invite }), onError })
+      accept.mutate(input, {
+        onSuccess: () => {
+          if (onboarding) setDialog({ step: 'joined', invite })
+          else void navigate({ to: '/', replace: true })
+        },
+        onError,
+      })
     } else {
       decline.mutate(input, { onSuccess: () => setDialog(null), onError })
     }
@@ -45,9 +52,9 @@ export function OnboardingInvitations() {
 
   return (
     <section aria-labelledby="invitation-title">
-      <h1 id="invitation-title" className="mb-5 text-2xl font-bold tracking-tight text-ink">
+      <h2 id="invitation-title" className="mb-5 text-2xl font-bold tracking-tight text-ink">
         Pending invitations
-      </h1>
+      </h2>
       {invitations.isError ? (
         <Alert color="red">
           {invitations.error.message}{' '}
@@ -77,7 +84,7 @@ export function OnboardingInvitations() {
               </P>
               <div className="mt-4 flex gap-2">
                 <Button size="xs" onClick={() => setDialog({ step: 'accept', invite })}>
-                  Accept
+                  Join
                 </Button>
                 <Button
                   size="xs"
@@ -91,7 +98,7 @@ export function OnboardingInvitations() {
           ))}
         </ul>
       )}
-      {!!organizations?.length && (
+      {onboarding && !!organizations?.length && (
         <footer className="mt-6 flex justify-end border-t border-gray-200 pt-4">
           <Button component={Link} to="/">Go to dashboard</Button>
         </footer>

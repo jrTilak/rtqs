@@ -12,10 +12,10 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as AuthenticatedRouteImport } from './routes/_authenticated'
 import { Route as AuthenticatedOrganizationRouteImport } from './routes/_authenticated/_organization'
 import { Route as AuthenticatedAccountRouteImport } from './routes/_authenticated/account'
+import { Route as AuthenticatedOnboardingRouteImport } from './routes/_authenticated/onboarding'
 import { Route as AuthLoginRouteImport } from './routes/auth/login'
 import { Route as AuthenticatedOrganizationIndexRouteImport } from './routes/_authenticated/_organization/index'
 import { Route as AuthenticatedOrganizationMembersRouteImport } from './routes/_authenticated/_organization/members'
-import { Route as AuthenticatedOrganizationOnboardingRouteImport } from './routes/_authenticated/_organization/onboarding'
 import { Route as AuthenticatedOrganizationOrganizationRouteImport } from './routes/_authenticated/_organization/organization'
 import { Route as AuthenticatedOrganizationQuizzesRouteImport } from './routes/_authenticated/_organization/quizzes'
 import { Route as InvitationOrgInvitationIdRouteImport } from './routes/invitation/org/$invitationId'
@@ -34,6 +34,11 @@ const AuthenticatedAccountRoute = AuthenticatedAccountRouteImport.update({
   path: '/account',
   getParentRoute: () => AuthenticatedRoute,
 } as any)
+const AuthenticatedOnboardingRoute = AuthenticatedOnboardingRouteImport.update({
+  id: '/onboarding',
+  path: '/onboarding',
+  getParentRoute: () => AuthenticatedRoute,
+} as any)
 const AuthLoginRoute = AuthLoginRouteImport.update({
   id: '/auth/login',
   path: '/auth/login',
@@ -49,12 +54,6 @@ const AuthenticatedOrganizationMembersRoute =
   AuthenticatedOrganizationMembersRouteImport.update({
     id: '/members',
     path: '/members',
-    getParentRoute: () => AuthenticatedOrganizationRoute,
-  } as any)
-const AuthenticatedOrganizationOnboardingRoute =
-  AuthenticatedOrganizationOnboardingRouteImport.update({
-    id: '/onboarding',
-    path: '/onboarding',
     getParentRoute: () => AuthenticatedOrganizationRoute,
   } as any)
 const AuthenticatedOrganizationOrganizationRoute =
@@ -79,9 +78,9 @@ const InvitationOrgInvitationIdRoute =
 export interface FileRoutesByFullPath {
   '/': typeof AuthenticatedOrganizationIndexRoute
   '/account': typeof AuthenticatedAccountRoute
+  '/onboarding': typeof AuthenticatedOnboardingRoute
   '/auth/login': typeof AuthLoginRoute
   '/members': typeof AuthenticatedOrganizationMembersRoute
-  '/onboarding': typeof AuthenticatedOrganizationOnboardingRoute
   '/organization': typeof AuthenticatedOrganizationOrganizationRoute
   '/quizzes': typeof AuthenticatedOrganizationQuizzesRoute
   '/invitation/org/$invitationId': typeof InvitationOrgInvitationIdRoute
@@ -89,9 +88,9 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof AuthenticatedOrganizationIndexRoute
   '/account': typeof AuthenticatedAccountRoute
+  '/onboarding': typeof AuthenticatedOnboardingRoute
   '/auth/login': typeof AuthLoginRoute
   '/members': typeof AuthenticatedOrganizationMembersRoute
-  '/onboarding': typeof AuthenticatedOrganizationOnboardingRoute
   '/organization': typeof AuthenticatedOrganizationOrganizationRoute
   '/quizzes': typeof AuthenticatedOrganizationQuizzesRoute
   '/invitation/org/$invitationId': typeof InvitationOrgInvitationIdRoute
@@ -101,9 +100,9 @@ export interface FileRoutesById {
   '/_authenticated': typeof AuthenticatedRouteWithChildren
   '/_authenticated/_organization': typeof AuthenticatedOrganizationRouteWithChildren
   '/_authenticated/account': typeof AuthenticatedAccountRoute
+  '/_authenticated/onboarding': typeof AuthenticatedOnboardingRoute
   '/auth/login': typeof AuthLoginRoute
   '/_authenticated/_organization/members': typeof AuthenticatedOrganizationMembersRoute
-  '/_authenticated/_organization/onboarding': typeof AuthenticatedOrganizationOnboardingRoute
   '/_authenticated/_organization/organization': typeof AuthenticatedOrganizationOrganizationRoute
   '/_authenticated/_organization/quizzes': typeof AuthenticatedOrganizationQuizzesRoute
   '/invitation/org/$invitationId': typeof InvitationOrgInvitationIdRoute
@@ -114,9 +113,9 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/account'
+    | '/onboarding'
     | '/auth/login'
     | '/members'
-    | '/onboarding'
     | '/organization'
     | '/quizzes'
     | '/invitation/org/$invitationId'
@@ -124,9 +123,9 @@ export interface FileRouteTypes {
   to:
     | '/'
     | '/account'
+    | '/onboarding'
     | '/auth/login'
     | '/members'
-    | '/onboarding'
     | '/organization'
     | '/quizzes'
     | '/invitation/org/$invitationId'
@@ -135,9 +134,9 @@ export interface FileRouteTypes {
     | '/_authenticated'
     | '/_authenticated/_organization'
     | '/_authenticated/account'
+    | '/_authenticated/onboarding'
     | '/auth/login'
     | '/_authenticated/_organization/members'
-    | '/_authenticated/_organization/onboarding'
     | '/_authenticated/_organization/organization'
     | '/_authenticated/_organization/quizzes'
     | '/invitation/org/$invitationId'
@@ -173,6 +172,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAccountRouteImport
       parentRoute: typeof AuthenticatedRoute
     }
+    '/_authenticated/onboarding': {
+      id: '/_authenticated/onboarding'
+      path: '/onboarding'
+      fullPath: '/onboarding'
+      preLoaderRoute: typeof AuthenticatedOnboardingRouteImport
+      parentRoute: typeof AuthenticatedRoute
+    }
     '/auth/login': {
       id: '/auth/login'
       path: '/auth/login'
@@ -192,13 +198,6 @@ declare module '@tanstack/react-router' {
       path: '/members'
       fullPath: '/members'
       preLoaderRoute: typeof AuthenticatedOrganizationMembersRouteImport
-      parentRoute: typeof AuthenticatedOrganizationRoute
-    }
-    '/_authenticated/_organization/onboarding': {
-      id: '/_authenticated/_organization/onboarding'
-      path: '/onboarding'
-      fullPath: '/onboarding'
-      preLoaderRoute: typeof AuthenticatedOrganizationOnboardingRouteImport
       parentRoute: typeof AuthenticatedOrganizationRoute
     }
     '/_authenticated/_organization/organization': {
@@ -227,7 +226,6 @@ declare module '@tanstack/react-router' {
 
 interface AuthenticatedOrganizationRouteChildren {
   AuthenticatedOrganizationMembersRoute: typeof AuthenticatedOrganizationMembersRoute
-  AuthenticatedOrganizationOnboardingRoute: typeof AuthenticatedOrganizationOnboardingRoute
   AuthenticatedOrganizationOrganizationRoute: typeof AuthenticatedOrganizationOrganizationRoute
   AuthenticatedOrganizationQuizzesRoute: typeof AuthenticatedOrganizationQuizzesRoute
   AuthenticatedOrganizationIndexRoute: typeof AuthenticatedOrganizationIndexRoute
@@ -237,8 +235,6 @@ const AuthenticatedOrganizationRouteChildren: AuthenticatedOrganizationRouteChil
   {
     AuthenticatedOrganizationMembersRoute:
       AuthenticatedOrganizationMembersRoute,
-    AuthenticatedOrganizationOnboardingRoute:
-      AuthenticatedOrganizationOnboardingRoute,
     AuthenticatedOrganizationOrganizationRoute:
       AuthenticatedOrganizationOrganizationRoute,
     AuthenticatedOrganizationQuizzesRoute:
@@ -254,11 +250,13 @@ const AuthenticatedOrganizationRouteWithChildren =
 interface AuthenticatedRouteChildren {
   AuthenticatedOrganizationRoute: typeof AuthenticatedOrganizationRouteWithChildren
   AuthenticatedAccountRoute: typeof AuthenticatedAccountRoute
+  AuthenticatedOnboardingRoute: typeof AuthenticatedOnboardingRoute
 }
 
 const AuthenticatedRouteChildren: AuthenticatedRouteChildren = {
   AuthenticatedOrganizationRoute: AuthenticatedOrganizationRouteWithChildren,
   AuthenticatedAccountRoute: AuthenticatedAccountRoute,
+  AuthenticatedOnboardingRoute: AuthenticatedOnboardingRoute,
 }
 
 const AuthenticatedRouteWithChildren = AuthenticatedRoute._addFileChildren(

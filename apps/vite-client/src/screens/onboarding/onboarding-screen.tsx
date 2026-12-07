@@ -2,14 +2,14 @@ import { Tabs } from '@mantine/core'
 import { useQuery } from '@tanstack/react-query'
 import { IconBuildingPlus, IconChevronRight, IconMail } from '@tabler/icons-react'
 import { useNavigate, useSearch } from '@tanstack/react-router'
-import { OnboardingInvitations } from './onboarding-invitations'
+import { PendingUserInvitations } from '@/screens/invitations/pending-user-invitations'
 import { OnboardingAccount } from './onboarding-account'
 import { CreateOrganizationForm } from './create-organization-form'
 import { P } from '@/components/ui/p'
 import { api } from '@/api'
 
 export function OnboardingScreen() {
-  const { tab } = useSearch({ from: '/_authenticated/_organization/onboarding' })
+  const { tab } = useSearch({ from: '/_authenticated/onboarding' })
   const navigate = useNavigate({ from: '/onboarding' })
   const { data: session } = useQuery(api.auth.getSessionQueryOptions())
 
@@ -78,7 +78,7 @@ export function OnboardingScreen() {
             />
           </Tabs.Panel>
           <Tabs.Panel value="invitations" className="shrink-0" keepMounted={false}>
-            <OnboardingInvitations />
+            <PendingUserInvitations onboarding />
           </Tabs.Panel>
         </div>
       </Tabs>
