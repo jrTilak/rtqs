@@ -1,0 +1,13 @@
+Invitation to {{scope}} “{{title}}” on {{appName}}
+---
+You’ve been invited to participate in the {{scope}} “{{title}}”.
+
+Sign in with the email address where you received this invitation:
+{{loginUrl}}
+
+View your participation details after signing in:
+{{invitationUrl}}
+
+Joining a level requires a quiz invitation. Joining a round requires invitations to its quiz and level as well.
+
+The {{appName}} team

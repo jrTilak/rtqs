@@ -1,4 +1,11 @@
-import { defaultAc, ownerAc } from 'better-auth/plugins/organization/access';
+import { createAccessControl } from 'better-auth/plugins/access';
+import {
+  defaultStatements,
+  ownerAc,
+} from 'better-auth/plugins/organization/access';
+
+const quizActions = ['create', 'read', 'update', 'delete', 'invite'] as const;
+const ac = createAccessControl({ ...defaultStatements, quiz: quizActions });
 
 /**
  * Intended access policy for actions and data within a single organization.
@@ -11,18 +18,19 @@ import { defaultAc, ownerAc } from 'better-auth/plugins/organization/access';
  *   non-owner memberships. Admins may invite, promote, demote, or remove guests
  *   and admins. Changes to the organization itself and its owners are owner-only.
  * - **Guest** (stored as `member` in Better Auth) has read-only access to ordinary
- *   organization information, including its profile and member directory.
- *   The role grants no explicit permissions. Ordinary reads rely on membership.
+ *   organization information, including its profile, member directory, and quizzes.
  *   Sensitive administrative data is reserved for admins and owners.
  */
 export const organizationAccess = {
+  ac,
   creatorRole: 'owner',
   roles: {
-    owner: defaultAc.newRole({ ...ownerAc.statements, team: [] }),
-    admin: defaultAc.newRole({
+    owner: ac.newRole({ ...ownerAc.statements, team: [], quiz: quizActions }),
+    admin: ac.newRole({
       member: ['create', 'update', 'delete'],
       invitation: ['create', 'cancel'],
+      quiz: quizActions,
     }),
-    member: defaultAc.newRole({}),
+    member: ac.newRole({ quiz: ['read'] }),
   },
 };

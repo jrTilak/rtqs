@@ -1,4 +1,5 @@
 import { Inject, Injectable, Logger, type OnModuleInit } from '@nestjs/common';
+import type { Db } from 'pg-boss';
 import nodemailer from 'nodemailer';
 import { EnvService } from '@/modules/env/env.service.js';
 import {
@@ -68,11 +69,11 @@ export class MailService implements OnModuleInit {
    */
   async send(
     message: MailJobDto,
-    options: { queue: MailQueueName; template?: keyof TemplateValues },
+    options: { queue: MailQueueName; template?: keyof TemplateValues; db?: Db },
   ): Promise<true> {
     const queue = this.queues.get(options.queue);
     if (!queue) throw new Error('Mail queue is unavailable.');
-    const jobId = await queue.add(message);
+    const jobId = await queue.add(message, options.db);
     if (options.template) {
       this.logger.debug({
         message: 'Queued template email',

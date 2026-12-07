@@ -1,16 +1,21 @@
-import { defaultAc, ownerAc } from 'better-auth/plugins/organization/access'
+import { createAccessControl } from 'better-auth/plugins/access'
+import { defaultStatements, ownerAc } from 'better-auth/plugins/organization/access'
 
 /**
  * Keep these permissions in sync with the server’s organization-access.ts.
  * The server independently enforces its copy.
  */
+const quizActions = ['create', 'read', 'update', 'delete', 'invite'] as const
+export const organizationAc = createAccessControl({ ...defaultStatements, quiz: quizActions })
+
 export const organizationRoles = {
-  owner: defaultAc.newRole({ ...ownerAc.statements, team: [] }),
-  admin: defaultAc.newRole({
+  owner: organizationAc.newRole({ ...ownerAc.statements, team: [], quiz: quizActions }),
+  admin: organizationAc.newRole({
     member: ['create', 'update', 'delete'],
     invitation: ['create', 'cancel'],
+    quiz: quizActions,
   }),
-  member: defaultAc.newRole({}),
+  member: organizationAc.newRole({ quiz: ['read'] }),
 }
 
 export const organizationRoleLabels = {

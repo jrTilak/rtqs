@@ -6,6 +6,7 @@ import type { TemplateValues } from './templates/template-values.js';
 export class MailTemplateService {
   private readonly separator = '\n---\n';
   private readonly templates = {
+    'quiz-invitation': this._loadTemplate('quiz-invitation'),
     'magic-link': this._loadTemplate('magic-link'),
     'organization-invitation': this._loadTemplate('organization-invitation'),
   };
